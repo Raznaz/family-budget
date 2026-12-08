@@ -26,6 +26,7 @@
     "apps/web/**/*.{ts,tsx}": "eslint --fix"
   },
   "devDependencies": {
+    "@fission-ai/openspec": "^2.3.0",
     "concurrently": "^10.1.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
