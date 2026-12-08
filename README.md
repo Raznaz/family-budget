@@ -1,0 +1,41 @@
+# Family Budget
+
+Учёт личного бюджета: категории, доходы и расходы, сводка за месяц.
+
+| Часть    | Стек                                    | Путь       | Порт |
+| -------- | --------------------------------------- | ---------- | ---- |
+| Frontend | Next.js 16 (App Router), Tailwind CSS 4 | `apps/web` | 3000 |
+| Backend  | Nest.js 12, Prisma 7                    | `apps/api` | 4000 |
+| БД       | PostgreSQL 17 (docker-compose)          | —          | 5432 |
+
+## Запуск
+
+```bash
+cp .env.example .env
+cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env.local
+
+npm install
+npm run db:up                    # поднять Postgres
+npm run db:migrate -- --name init  # применить схему и сгенерировать Prisma Client
+npm run dev                      # api + web одновременно
+```
+
+API доступно по `http://localhost:4000/api`, Swagger — `http://localhost:4000/api/docs`, фронтенд — `http://localhost:3000`.
+
+В `apps/api/.env` задайте свой `JWT_SECRET` (`openssl rand -base64 48`).
+
+## Скрипты (корень)
+
+- `dev` — api и web параллельно
+- `build`, `lint`, `test` — по всем workspaces
+- `format` / `format:check` — Prettier (на коммите запускается автоматически через husky + lint-staged)
+- `db:up` / `db:down` — Postgres в Docker
+- `db:migrate` — `prisma migrate dev`
+- `db:generate` — `prisma generate`
+- `db:studio` — Prisma Studio
+
+## Модель данных
+
+`User` → `Category` (тип INCOME/EXPENSE) → `Transaction` (сумма `Decimal(12,2)`, дата, заметка).
+Схема: `apps/api/prisma/schema.prisma`.
