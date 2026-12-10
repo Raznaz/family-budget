@@ -56,6 +56,7 @@ Git hooks: husky `pre-commit` runs lint-staged (Prettier on staged files; ESLint
 - App Router under `apps/web/src/app`. `layout.tsx` wraps children in `Providers` (`providers.tsx`, a client component), which creates the TanStack `QueryClient` (default `staleTime` 60s) and mounts the devtools.
 - Server state goes through TanStack Query. All calls use `api()` from `src/lib/api.ts` (same-origin `/api/*`, proxied to Nest by `rewrites` in `next.config.ts`, so the auth cookie is first-party). A 401 on an app page runs `redirectToLogin()`, which calls `/auth/logout` first to drop a stale cookie and avoid a redirect loop with `proxy.ts`.
 - `src/proxy.ts` (Next 16 replacement for middleware) only checks that the `access_token` cookie exists: no cookie → `/login`; cookie on `/login`/`/register` → `/`. Real verification happens in the API. Feature code lives in `src/features/<name>/` (hooks, zod schemas, components); `features/auth` holds `useMe`/login/register/logout. Forms use react-hook-form with zod schemas via `@hookform/resolvers`.
+- UI design reference: `docs/design/DESIGN.md` (tokens, layout, screen mockups). Read it before UI work; features it lists as outside `ROADMAP.md` need a decision first.
 - Styling: Tailwind 4 via `@import "tailwindcss"` in `globals.css`; Prettier sorts classes using `prettier-plugin-tailwindcss` with that stylesheet configured.
 
 ## Conventions specific to this repo
