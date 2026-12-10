@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Family Budget: personal/family budget tracker. Categories (INCOME/EXPENSE), transactions (amount, date, note), monthly summaries of spending. Authentication is email + password with a JWT in an httpOnly `access_token` cookie. Work is tracked phase by phase in `ROADMAP.md` (one phase = one OpenSpec change = one PR). Users have one currency each (`User.currency`, default `RUB`).
+Family Budget: personal/family budget tracker. Categories (INCOME/EXPENSE), transactions (amount, date, note), monthly summaries of spending. Authentication is email + password with a JWT in an httpOnly `access_token` cookie. Work is tracked phase by phase in `ROADMAP.md` (one phase = one OpenSpec change = one PR). Users have one currency each (`User.currency`, default `UAH`). Supported currencies live in one list, `apps/api/src/currencies/currencies.constants.ts`, exposed by `GET /api/currencies`; adding one is a one-line change, no migration.
 
 ## Stack and layout
 
@@ -43,7 +43,7 @@ Git hooks: husky `pre-commit` runs lint-staged (Prettier on staged files; ESLint
 ## Backend architecture
 
 - `apps/api/src/main.ts` bootstraps the app: `configureApp()` (`app.setup.ts`: global prefix, `cookieParser`, global `ValidationPipe({ whitelist, transform })`, shared with e2e tests), CORS with `credentials: true`, shutdown hooks, Swagger setup.
-- `AppModule` imports `ConfigModule` (global), `PrismaModule` and `AuthModule`, and registers `PrismaExceptionFilter` globally (P2002/P2003 → 409, P2025 → 404; do not catch these per-service).
+- `AppModule` imports `ConfigModule` (global), `PrismaModule`, `AuthModule` and `CurrenciesModule`, and registers `PrismaExceptionFilter` globally (P2002/P2003 → 409, P2025 → 404; do not catch these per-service).
 - Auth (`src/auth`, `src/users`): `JwtAuthGuard` is global (`APP_GUARD`), so every route needs a session unless marked `@Public()` (`src/common`). Use `@CurrentUser()` for the `{ id, email, name, currency }` of the session owner and scope every query by `user.id`; other users' resources must answer 404. Never return a `User` directly: use `toPublicUser`. `register`/`login` are rate-limited (10/min per IP) with `ThrottlerGuard`.
 - `PrismaModule` is `@Global` and exports `PrismaService`, which extends `PrismaClient` and connects/disconnects in lifecycle hooks. Feature modules should inject `PrismaService` rather than creating their own client.
 - Prisma client is generated into `apps/api/src/generated/prisma` (gitignored, import from `../generated/prisma/client`). After a fresh clone or schema change, run `npm run db:generate` before building or running tests.
