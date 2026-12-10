@@ -23,7 +23,7 @@
   },
   "lint-staged": {
     "*.{ts,tsx,js,mjs,cjs,json,css,md,yml,yaml}": "prettier --write",
-    "apps/web/**/*.{ts,tsx}": "eslint --fix"
+    "apps/web/**/*.{ts,tsx}": "npm exec -w apps/web -- eslint --fix"
   },
   "devDependencies": {
     "@fission-ai/openspec": "^2.3.0",
