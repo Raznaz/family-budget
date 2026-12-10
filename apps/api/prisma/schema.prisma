@@ -18,7 +18,7 @@ model User {
   email        String        @unique
   passwordHash String
   name         String?
-  currency     String        @default("RUB") @db.Char(3) // ISO 4217
+  currency     String        @default("UAH") @db.Char(3) // ISO 4217
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
   categories   Category[]
