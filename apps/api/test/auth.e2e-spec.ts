@@ -37,7 +37,7 @@ describe('auth (e2e)', () => {
         id: expect.any(String),
         email: 'anna@example.com',
         name: 'Anna',
-        currency: 'RUB',
+        currency: 'UAH',
       });
       expect(sessionCookie(res)).toBeDefined();
     });
@@ -100,7 +100,7 @@ describe('auth (e2e)', () => {
         id: expect.any(String),
         email: credentials.email,
         name: null,
-        currency: 'RUB',
+        currency: 'UAH',
       });
       expect(sessionCookie(res)).toBeDefined();
     });
@@ -150,7 +150,7 @@ describe('auth (e2e)', () => {
         id: expect.any(String),
         email: credentials.email,
         name: null,
-        currency: 'RUB',
+        currency: 'UAH',
       });
       expect(res.body).not.toHaveProperty('passwordHash');
     });
