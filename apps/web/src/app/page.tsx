@@ -1,15 +1,18 @@
 import { SessionBar } from '@/features/auth/session-bar';
+import { Dashboard } from '@/features/dashboard/dashboard';
 
 export default function HomePage() {
   return (
-    <main className="mx-auto max-w-3xl p-8">
-      <header className="flex items-start justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Family Budget</h1>
-        <SessionBar />
+    <>
+      <header className="bg-brand-500 text-white">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 md:px-8">
+          <h1 className="text-xl font-semibold italic">Family Budget</h1>
+          <SessionBar />
+        </div>
       </header>
-      <p className="mt-2 text-neutral-600">
-        Категории, доходы и расходы, сводка за месяц.
-      </p>
-    </main>
+      <main>
+        <Dashboard />
+      </main>
+    </>
   );
 }

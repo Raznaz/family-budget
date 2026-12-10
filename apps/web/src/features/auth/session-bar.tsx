@@ -11,12 +11,12 @@ export function SessionBar() {
 
   return (
     <div className="flex items-center gap-4 text-sm">
-      <span className="text-neutral-600">{user.email}</span>
+      <span className="opacity-90">{user.email}</span>
       <button
         type="button"
         onClick={() => logout.mutate()}
         disabled={logout.isPending}
-        className="rounded-md border border-neutral-300 px-3 py-1 font-medium hover:bg-neutral-100 disabled:opacity-50"
+        className="rounded-md border border-white/60 px-3 py-1 font-medium hover:bg-white/15 disabled:opacity-50"
       >
         Выйти
       </button>

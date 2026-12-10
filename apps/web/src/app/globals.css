@@ -1,1 +1,16 @@
 @import 'tailwindcss';
+
+/* Design tokens: Monefy-inspired light green palette. */
+@theme {
+  --color-brand-50: #f1fbf3;
+  --color-brand-100: #dff4e4;
+  --color-brand-200: #bfe6c8;
+  --color-brand-500: #6dbb8a;
+  --color-brand-600: #4fa571;
+  --color-brand-700: #3b8458;
+  --color-income: #2f9e63;
+  --color-expense: #e5605d;
+  --color-ink: #2d3a33;
+  --color-ink-muted: #6b7a72;
+  --radius-card: 0.75rem;
+}

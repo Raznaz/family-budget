@@ -61,7 +61,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center p-6">
-      <h1 className="text-2xl font-semibold">{copy.title}</h1>
+      <h1 className="text-2xl font-semibold text-brand-700">{copy.title}</h1>
 
       <form onSubmit={onSubmit} noValidate className="mt-6 space-y-4">
         {isRegister && (
@@ -95,7 +95,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         </Field>
 
         {mutation.isError && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-expense">
             {errorMessage(mutation.error)}
           </p>
         )}
@@ -103,13 +103,13 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         <button
           type="submit"
           disabled={mutation.isPending}
-          className="w-full rounded-md bg-neutral-900 px-4 py-2 font-medium text-white hover:bg-neutral-700 disabled:opacity-50"
+          className="w-full rounded-md bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-50"
         >
           {mutation.isPending ? 'Подождите…' : copy.submit}
         </button>
       </form>
 
-      <p className="mt-6 text-sm text-neutral-600">
+      <p className="mt-6 text-sm text-ink-muted">
         {copy.alt.text}{' '}
         <Link href={copy.alt.href} className="font-medium underline">
           {copy.alt.label}
@@ -120,7 +120,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
 }
 
 const inputClass =
-  'mt-1 block w-full rounded-md border border-neutral-300 bg-white px-3 py-2 aria-[invalid=true]:border-red-600';
+  'mt-1 block w-full rounded-md border border-brand-200 bg-white px-3 py-2 aria-[invalid=true]:border-expense';
 
 function Field({
   label,
@@ -136,7 +136,7 @@ function Field({
       {label}
       {children}
       {error && (
-        <span role="alert" className="mt-1 block font-normal text-red-700">
+        <span role="alert" className="mt-1 block font-normal text-expense">
           {error}
         </span>
       )}
