@@ -1,16 +1,21 @@
 @import 'tailwindcss';
 
-/* Design tokens: Monefy-inspired light green palette. */
+/* Design tokens: see docs/design/DESIGN.md. */
 @theme {
-  --color-brand-50: #f1fbf3;
-  --color-brand-100: #dff4e4;
-  --color-brand-200: #bfe6c8;
-  --color-brand-500: #6dbb8a;
-  --color-brand-600: #4fa571;
-  --color-brand-700: #3b8458;
-  --color-income: #2f9e63;
-  --color-expense: #e5605d;
-  --color-ink: #2d3a33;
-  --color-ink-muted: #6b7a72;
-  --radius-card: 0.75rem;
+  --color-brand-50: #f1f7f1;
+  --color-brand-100: #dcefe0;
+  --color-brand-200: #d5e5d8;
+  --color-brand-500: #1f7a4d;
+  --color-brand-600: #1a6a43;
+  --color-brand-700: #14432f;
+  --color-income: #1f7a4d;
+  --color-expense: #a8432f;
+  --color-ink: #163528;
+  --color-ink-muted: #4c6357;
+  --color-surface: #fcfefc;
+  --color-track: #e3efe5;
+  --color-nav-text: #c4decc;
+  --radius-card: 1.25rem;
+  --font-sans: var(--font-nunito-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
 }

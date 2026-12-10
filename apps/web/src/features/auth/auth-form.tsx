@@ -60,67 +60,75 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   });
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center p-6">
-      <h1 className="text-2xl font-semibold text-brand-700">{copy.title}</h1>
+    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center p-4">
+      <p className="mb-4 px-2 font-display text-2xl font-extrabold text-brand-700">
+        Семейный бюджет
+      </p>
+      <div className="rounded-card border border-brand-200 bg-surface p-6 shadow-sm">
+        <h1 className="font-display text-2xl font-bold">{copy.title}</h1>
 
-      <form onSubmit={onSubmit} noValidate className="mt-6 space-y-4">
-        {isRegister && (
-          <Field label="Имя (необязательно)" error={errors.name?.message}>
+        <form onSubmit={onSubmit} noValidate className="mt-6 space-y-4">
+          {isRegister && (
+            <Field label="Имя (необязательно)" error={errors.name?.message}>
+              <input
+                {...field('name')}
+                type="text"
+                autoComplete="name"
+                aria-invalid={!!errors.name}
+                className={inputClass}
+              />
+            </Field>
+          )}
+          <Field label="Email" error={errors.email?.message}>
             <input
-              {...field('name')}
-              type="text"
-              autoComplete="name"
-              aria-invalid={!!errors.name}
+              {...field('email')}
+              type="email"
+              autoComplete="email"
+              aria-invalid={!!errors.email}
               className={inputClass}
             />
           </Field>
-        )}
-        <Field label="Email" error={errors.email?.message}>
-          <input
-            {...field('email')}
-            type="email"
-            autoComplete="email"
-            aria-invalid={!!errors.email}
-            className={inputClass}
-          />
-        </Field>
-        <Field label="Пароль" error={errors.password?.message}>
-          <input
-            {...field('password')}
-            type="password"
-            autoComplete={isRegister ? 'new-password' : 'current-password'}
-            aria-invalid={!!errors.password}
-            className={inputClass}
-          />
-        </Field>
+          <Field label="Пароль" error={errors.password?.message}>
+            <input
+              {...field('password')}
+              type="password"
+              autoComplete={isRegister ? 'new-password' : 'current-password'}
+              aria-invalid={!!errors.password}
+              className={inputClass}
+            />
+          </Field>
 
-        {mutation.isError && (
-          <p role="alert" className="text-sm text-expense">
-            {errorMessage(mutation.error)}
-          </p>
-        )}
+          {mutation.isError && (
+            <p role="alert" className="text-sm text-expense">
+              {errorMessage(mutation.error)}
+            </p>
+          )}
 
-        <button
-          type="submit"
-          disabled={mutation.isPending}
-          className="w-full rounded-md bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-50"
-        >
-          {mutation.isPending ? 'Подождите…' : copy.submit}
-        </button>
-      </form>
+          <button
+            type="submit"
+            disabled={mutation.isPending}
+            className="w-full rounded-xl bg-brand-500 px-5 py-3 font-bold text-white transition-colors hover:bg-brand-600 disabled:opacity-50"
+          >
+            {mutation.isPending ? 'Подождите…' : copy.submit}
+          </button>
+        </form>
 
-      <p className="mt-6 text-sm text-ink-muted">
-        {copy.alt.text}{' '}
-        <Link href={copy.alt.href} className="font-medium underline">
-          {copy.alt.label}
-        </Link>
-      </p>
+        <p className="mt-6 text-sm text-ink-muted">
+          {copy.alt.text}{' '}
+          <Link
+            href={copy.alt.href}
+            className="font-bold text-brand-500 underline"
+          >
+            {copy.alt.label}
+          </Link>
+        </p>
+      </div>
     </main>
   );
 }
 
 const inputClass =
-  'mt-1 block w-full rounded-md border border-brand-200 bg-white px-3 py-2 aria-[invalid=true]:border-expense';
+  'mt-1.5 block w-full rounded-xl border border-brand-200 bg-surface px-4 py-3 text-base font-normal aria-[invalid=true]:border-expense';
 
 function Field({
   label,
@@ -132,7 +140,7 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className="block text-sm font-medium">
+    <label className="block font-bold text-ink-muted">
       {label}
       {children}
       {error && (
