@@ -19,3 +19,5 @@ apps/api/src/generated/
 .DS_Store
 coverage/
 *.log
+
+.vscode/
