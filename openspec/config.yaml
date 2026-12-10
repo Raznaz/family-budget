@@ -1,5 +1,17 @@
 schema: spec-driven
 
+context: |
+  Write all artifacts in Russian; code identifiers stay in English.
+  One phase = one change = one branch = one PR; ROADMAP.md tracks phases.
+  MVP is single-user (no households yet); do not add multi-tenant abstractions.
+  Data isolation: every Prisma query is scoped by the JWT userId; another user's resource is 404, not 403.
+  Money: Decimal(12,2) in DB, decimal string in API JSON, never JS floats.
+  Transaction dates are YYYY-MM-DD; months are YYYY-MM.
+  Prisma errors map to HTTP in one global filter: P2002 -> 409, P2003 -> 409, P2025 -> 404.
+  Transaction.type is derived from its category on the server; clients never send it.
+  API behavior is covered by e2e tests (supertest) against a real Postgres test database.
+  Web talks to the API same-origin through Next rewrites (/api/*), auth cookie is first-party.
+
 # Project context (optional)
 # Add only constraints that should guide OpenSpec artifacts and workflows.
 # Include constraints an agent cannot infer by reading the code.

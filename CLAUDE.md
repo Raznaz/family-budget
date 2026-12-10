@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Family Budget: personal/family budget tracker. Categories (INCOME/EXPENSE), transactions (amount, date, note), monthly summaries of spending. Authentication is planned (email + password, JWT in an httpOnly cookie) but not implemented yet. Users have one currency each (`User.currency`, default `RUB`).
+Family Budget: personal/family budget tracker. Categories (INCOME/EXPENSE), transactions (amount, date, note), monthly summaries of spending. Authentication is email + password with a JWT in an httpOnly `access_token` cookie. Work is tracked phase by phase in `ROADMAP.md` (one phase = one OpenSpec change = one PR). Users have one currency each (`User.currency`, default `RUB`).
 
 ## Stack and layout
 
@@ -22,8 +22,9 @@ Run from the repo root unless noted. Dependencies are installed (`npm install`);
 - `npm run dev` — API (`nest start --watch`, port 4000) and web (`next dev`, port 3000) in parallel.
 - `npm run build` — all workspaces. API build runs `prisma generate` first.
 - `npm run lint` — ESLint in `apps/web` (only workspace with lint).
-- `npm test` — Jest in `apps/api` (only workspace with tests so far).
-- Single API test: `npm test -w apps/api -- <pattern>` (matches file path); or by name: `npm test -w apps/api -- -t "<test name>"`. Test files are `*.spec.ts` under `apps/api/src`.
+- `npm test` — Jest unit tests in `apps/api` (only workspace with tests so far).
+- `npm run test:e2e -w apps/api` — e2e (supertest) against a real Postgres. Needs `npm run db:up`; it creates and migrates `<DATABASE name>_test` on the same server automatically.
+- Single API test: `npm test -w apps/api -- <pattern>` (matches file path); or by name: `npm test -w apps/api -- -t "<test name>"`. Unit tests are `*.spec.ts` under `apps/api/src`; e2e tests are `*.e2e-spec.ts` under `apps/api/test`.
 - `npm run format` / `npm run format:check` — Prettier across the repo.
 - `npm run db:up` / `db:down` — start/stop Postgres in Docker.
 - `npm run db:migrate -- --name <name>` — create and apply a migration (`prisma migrate dev`).
@@ -35,26 +36,30 @@ Git hooks: husky `pre-commit` runs lint-staged (Prettier on staged files; ESLint
 ## Configuration
 
 - `apps/api/.env` (from `apps/api/.env.example`): `DATABASE_URL`, `PORT`, `CORS_ORIGIN` (required, `getOrThrow`), `JWT_SECRET`, `JWT_EXPIRES_IN`.
-- `apps/web/.env.local`: `NEXT_PUBLIC_API_URL` (defaults to `http://localhost:4000/api`).
+- `apps/web/.env.local`: `API_URL` (server-side only, defaults to `http://localhost:4000`): where Next rewrites `/api/*` to. The browser never calls the API origin directly.
 - Root `.env` holds only the docker-compose Postgres variables.
 - `apps/api/prisma.config.ts` loads `dotenv/config` and reads `DATABASE_URL`; Prisma CLI commands need the API `.env` present.
 
 ## Backend architecture
 
-- `apps/api/src/main.ts` bootstraps the app: global prefix, `cookieParser`, global `ValidationPipe({ whitelist, transform })`, CORS with `credentials: true`, shutdown hooks, Swagger setup.
-- `AppModule` imports `ConfigModule` (global) and `PrismaModule`. `PrismaModule` is `@Global` and exports `PrismaService`, which extends `PrismaClient` and connects/disconnects in lifecycle hooks. Feature modules should inject `PrismaService` rather than creating their own client.
+- `apps/api/src/main.ts` bootstraps the app: `configureApp()` (`app.setup.ts`: global prefix, `cookieParser`, global `ValidationPipe({ whitelist, transform })`, shared with e2e tests), CORS with `credentials: true`, shutdown hooks, Swagger setup.
+- `AppModule` imports `ConfigModule` (global), `PrismaModule` and `AuthModule`, and registers `PrismaExceptionFilter` globally (P2002/P2003 → 409, P2025 → 404; do not catch these per-service).
+- Auth (`src/auth`, `src/users`): `JwtAuthGuard` is global (`APP_GUARD`), so every route needs a session unless marked `@Public()` (`src/common`). Use `@CurrentUser()` for the `{ id, email, name, currency }` of the session owner and scope every query by `user.id`; other users' resources must answer 404. Never return a `User` directly: use `toPublicUser`. `register`/`login` are rate-limited (10/min per IP) with `ThrottlerGuard`.
+- `PrismaModule` is `@Global` and exports `PrismaService`, which extends `PrismaClient` and connects/disconnects in lifecycle hooks. Feature modules should inject `PrismaService` rather than creating their own client.
 - Prisma client is generated into `apps/api/src/generated/prisma` (gitignored, import from `../generated/prisma/client`). After a fresh clone or schema change, run `npm run db:generate` before building or running tests.
 - Schema (`apps/api/prisma/schema.prisma`): `User` → `Category` (unique per user + name + type) → `Transaction`. Money is `Decimal(12,2)`, never floats. `Transaction.categoryId` uses `onDelete: Restrict`, so categories with transactions cannot be deleted silently; users cascade-delete their data. `Transaction.type` must equal `Category.type` — this invariant is meant to be enforced in the service layer, not the DB.
+- Nest 12 packages are ESM-only: Jest runs with `NODE_OPTIONS=--experimental-vm-modules` (set in the package scripts) and a `moduleNameMapper` that strips `.js` from relative imports (generated Prisma client).
 - Migrations live in `apps/api/prisma/migrations`; the first one is `init`.
 
 ## Frontend architecture
 
 - App Router under `apps/web/src/app`. `layout.tsx` wraps children in `Providers` (`providers.tsx`, a client component), which creates the TanStack `QueryClient` (default `staleTime` 60s) and mounts the devtools.
-- Server state goes through TanStack Query against the Nest API (`NEXT_PUBLIC_API_URL`). Forms use react-hook-form with zod schemas via `@hookform/resolvers`.
+- Server state goes through TanStack Query. All calls use `api()` from `src/lib/api.ts` (same-origin `/api/*`, proxied to Nest by `rewrites` in `next.config.ts`, so the auth cookie is first-party). A 401 on an app page runs `redirectToLogin()`, which calls `/auth/logout` first to drop a stale cookie and avoid a redirect loop with `proxy.ts`.
+- `src/proxy.ts` (Next 16 replacement for middleware) only checks that the `access_token` cookie exists: no cookie → `/login`; cookie on `/login`/`/register` → `/`. Real verification happens in the API. Feature code lives in `src/features/<name>/` (hooks, zod schemas, components); `features/auth` holds `useMe`/login/register/logout. Forms use react-hook-form with zod schemas via `@hookform/resolvers`.
 - Styling: Tailwind 4 via `@import "tailwindcss"` in `globals.css`; Prettier sorts classes using `prettier-plugin-tailwindcss` with that stylesheet configured.
 
 ## Conventions specific to this repo
 
-- Tests are Jest with `ts-jest`, `rootDir: src`, `testRegex: .*\.spec\.ts$` in `apps/api/package.json`.
+- Tests are Jest with `ts-jest`: unit config in `apps/api/package.json` (`rootDir: src`, `*.spec.ts`), e2e config in `apps/api/test/jest-e2e.json` (`*.e2e-spec.ts`, run in band on a shared test DB; `createTestApp`/`resetDb` in `test/utils.ts`).
 - TypeScript: `apps/api` uses `module: nodenext` (CommonJS output, no `"type": "module"`); `apps/web` uses `moduleResolution: bundler` with the `@/*` → `src/*` path alias.
 - Prettier: single quotes, trailing commas.
