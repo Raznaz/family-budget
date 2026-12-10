@@ -1,6 +1,16 @@
 import type { Metadata } from 'next';
+import { Nunito, Nunito_Sans } from 'next/font/google';
 import { Providers } from './providers';
 import './globals.css';
+
+const nunito = Nunito({
+  subsets: ['latin', 'cyrillic'],
+  variable: '--font-nunito',
+});
+const nunitoSans = Nunito_Sans({
+  subsets: ['latin', 'cyrillic'],
+  variable: '--font-nunito-sans',
+});
 
 export const metadata: Metadata = {
   title: 'Family Budget',
@@ -11,8 +21,8 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ru">
-      <body className="min-h-screen bg-brand-50 text-ink antialiased">
+    <html lang="ru" className={`${nunito.variable} ${nunitoSans.variable}`}>
+      <body className="min-h-screen bg-brand-50 font-sans text-ink antialiased">
         <Providers>{children}</Providers>
       </body>
     </html>
