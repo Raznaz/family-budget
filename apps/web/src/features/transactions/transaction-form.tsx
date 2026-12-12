@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useMe } from '@/features/auth/hooks';
-import { DEMO_CATEGORIES, type DemoType } from '@/features/demo-data';
+import { useCategories, type CategoryType } from '@/features/categories/hooks';
 import { DemoNote, primaryButton } from '@/features/shell/ui';
 
 const field =
@@ -16,11 +16,16 @@ function today() {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-export function TransactionForm({ initialType }: { initialType: DemoType }) {
+export function TransactionForm({
+  initialType,
+}: {
+  initialType: CategoryType;
+}) {
   const { data: user } = useMe();
-  const [type, setType] = useState<DemoType>(initialType);
+  const [type, setType] = useState<CategoryType>(initialType);
   const [categoryId, setCategoryId] = useState('');
-  const categories = DEMO_CATEGORIES.filter((c) => c.type === type);
+  const { data: all, isPending, isError } = useCategories();
+  const categories = (all ?? []).filter((c) => c.type === type);
   // A group of the other type is not selectable: the type comes from the group.
   const selected = categories.some((c) => c.id === categoryId)
     ? categoryId
@@ -97,15 +102,19 @@ export function TransactionForm({ initialType }: { initialType: DemoType }) {
               </button>
             );
           })}
-          <button
-            type="button"
-            disabled
-            title="Появится в фазе categories"
-            className="rounded-full border border-brand-200 bg-surface px-5 py-2.5 font-bold disabled:cursor-not-allowed disabled:opacity-50"
+          <Link
+            href="/categories"
+            className="rounded-full border border-brand-200 bg-surface px-5 py-2.5 font-bold hover:bg-brand-100"
           >
             + Новая
-          </button>
+          </Link>
         </div>
+        {isPending && <p className="mt-2 text-ink-muted">Загрузка…</p>}
+        {isError && (
+          <p role="alert" className="mt-2 text-expense">
+            Не удалось загрузить группы
+          </p>
+        )}
       </fieldset>
 
       <label className={label}>

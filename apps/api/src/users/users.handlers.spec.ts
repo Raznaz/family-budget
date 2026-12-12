@@ -1,3 +1,4 @@
+import type { EventBus } from '@nestjs/cqrs';
 import type { PrismaService } from '../prisma/prisma.service';
 import {
   CreateUserCommand,
@@ -11,6 +12,7 @@ import {
   FindUserByIdHandler,
   FindUserByIdQuery,
 } from './queries/find-user-by-id.query';
+import { UserCreatedEvent } from './events/user-created.event';
 import { UsersService } from './users.service';
 
 describe('users handlers', () => {
@@ -22,17 +24,26 @@ describe('users handlers', () => {
     },
   };
   const users = new UsersService(prisma as unknown as PrismaService);
+  const events = { publish: jest.fn() };
+  const eventBus = events as unknown as EventBus;
 
   beforeEach(() => jest.clearAllMocks());
 
   it('CreateUserHandler creates the user and returns it as is', async () => {
-    const result = await new CreateUserHandler(users).execute(
+    const result = await new CreateUserHandler(users, eventBus).execute(
       new CreateUserCommand('a@b.c', 'hash', 'Ann'),
     );
     expect(result).toBe(user);
     expect(prisma.user.create).toHaveBeenCalledWith({
       data: { email: 'a@b.c', passwordHash: 'hash', name: 'Ann' },
     });
+  });
+
+  it('CreateUserHandler publishes UserCreatedEvent with the new id', async () => {
+    await new CreateUserHandler(users, eventBus).execute(
+      new CreateUserCommand('a@b.c', 'hash'),
+    );
+    expect(events.publish).toHaveBeenCalledWith(new UserCreatedEvent('u1'));
   });
 
   it('FindUserByEmailHandler looks up by email', async () => {

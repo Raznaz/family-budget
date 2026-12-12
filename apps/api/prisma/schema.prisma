@@ -30,6 +30,7 @@ model Category {
   name         String
   type         TransactionType
   color        String?
+  icon         String          @default("tag")
   userId       String          @db.Uuid
   user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   transactions Transaction[]
