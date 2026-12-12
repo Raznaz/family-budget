@@ -1,17 +1,18 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { QueryBus } from '@nestjs/cqrs';
 import { PassportStrategy } from '@nestjs/passport';
 import type { Request } from 'express';
 import { Strategy } from 'passport-jwt';
 import { toPublicUser } from '../users/public-user';
-import { UsersService } from '../users/users.service';
+import { FindUserByIdQuery } from '../users/queries/find-user-by-id.query';
 import { ACCESS_TOKEN_COOKIE } from './auth.constants';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
     config: ConfigService,
-    private readonly users: UsersService,
+    private readonly queryBus: QueryBus,
   ) {
     super({
       jwtFromRequest: (req: Request) =>
@@ -24,7 +25,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
   // Becomes request.user. A token for a deleted user is rejected.
   async validate(payload: { sub: string }) {
-    const user = await this.users.findById(payload.sub);
+    const user = await this.queryBus.execute(
+      new FindUserByIdQuery(payload.sub),
+    );
     if (!user) throw new UnauthorizedException();
     return toPublicUser(user);
   }
