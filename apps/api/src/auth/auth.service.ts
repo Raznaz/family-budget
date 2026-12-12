@@ -3,12 +3,14 @@ import {
   OnModuleInit,
   UnauthorizedException,
 } from '@nestjs/common';
+import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
 import { randomUUID } from 'node:crypto';
 import type { User } from '../generated/prisma/client';
 import { toPublicUser } from '../users/public-user';
-import { UsersService } from '../users/users.service';
+import { CreateUserCommand } from '../users/commands/create-user.command';
+import { FindUserByEmailQuery } from '../users/queries/find-user-by-email.query';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 
@@ -19,7 +21,8 @@ export class AuthService implements OnModuleInit {
   private dummyHash: string;
 
   constructor(
-    private readonly users: UsersService,
+    private readonly commandBus: CommandBus,
+    private readonly queryBus: QueryBus,
     private readonly jwt: JwtService,
   ) {}
 
@@ -28,16 +31,20 @@ export class AuthService implements OnModuleInit {
   }
 
   async register(dto: RegisterDto) {
-    const user = await this.users.create({
-      email: dto.email,
-      name: dto.name,
-      passwordHash: await argon2.hash(dto.password),
-    });
+    const user = await this.commandBus.execute(
+      new CreateUserCommand(
+        dto.email,
+        await argon2.hash(dto.password),
+        dto.name,
+      ),
+    );
     return this.openSession(user);
   }
 
   async login(dto: LoginDto) {
-    const user = await this.users.findByEmail(dto.email);
+    const user = await this.queryBus.execute(
+      new FindUserByEmailQuery(dto.email),
+    );
     const valid = await argon2.verify(
       user?.passwordHash ?? this.dummyHash,
       dto.password,
