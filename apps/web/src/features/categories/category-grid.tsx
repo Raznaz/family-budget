@@ -1,22 +1,19 @@
 'use client';
 
-import { useMe } from '@/features/auth/hooks';
-import { demoTotals } from '@/features/demo-data';
-import {
-  Card,
-  DemoNote,
-  PageHeader,
-  primaryButton,
-  ShareBar,
-} from '@/features/shell/ui';
-import { formatMoney } from '@/lib/money';
+import { useState } from 'react';
+import { Card, PageHeader, primaryButton } from '@/features/shell/ui';
+import { CategoryDialog, type DialogTarget } from './category-dialog';
+import { useCategories, type Category, type CategoryType } from './hooks';
+import { CategoryBadge } from './icons';
+
+const SECTIONS: { type: CategoryType; title: string }[] = [
+  { type: 'EXPENSE', title: 'Расходы' },
+  { type: 'INCOME', title: 'Доходы' },
+];
 
 export function CategoryGrid() {
-  const { data: user } = useMe();
-  if (!user) return null;
-  const { currency } = user;
-  const { rows, expenseRows, expense } = demoTotals();
-  const incomeRows = rows.filter((r) => r.type === 'INCOME');
+  const { data: categories, isPending, isError, refetch } = useCategories();
+  const [target, setTarget] = useState<DialogTarget | null>(null);
 
   return (
     <>
@@ -24,52 +21,81 @@ export function CategoryGrid() {
         actions={
           <button
             type="button"
-            disabled
-            title="Появится в фазе categories"
+            onClick={() => setTarget({ kind: 'create', type: 'EXPENSE' })}
             className={primaryButton}
           >
             + Новая группа
           </button>
         }
       >
-        <h1 className="font-display text-xl font-bold">
-          Потрачено {formatMoney(expense, currency)}
-        </h1>
+        <h1 className="font-display text-xl font-bold">Группы</h1>
+        <p className="text-ink-muted">Свои группы расходов и доходов</p>
       </PageHeader>
 
-      <h2 className="mb-3 font-display text-lg font-bold">Расходы</h2>
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {expenseRows.map((r) => {
-          const percent = Math.round((r.total / expense) * 100);
+      {isPending && <p className="text-ink-muted">Загрузка…</p>}
+      {isError && (
+        <p role="alert" className="text-expense">
+          Не удалось загрузить группы.{' '}
+          <button type="button" onClick={() => refetch()} className="underline">
+            Повторить
+          </button>
+        </p>
+      )}
+
+      {categories &&
+        SECTIONS.map(({ type, title }, i) => {
+          const items = categories.filter((c) => c.type === type);
           return (
-            <li key={r.id}>
-              <Card className="h-full">
-                <h3 className="font-display text-lg font-bold">{r.name}</h3>
-                <p className="mt-1 mb-3 font-display text-3xl font-extrabold tabular-nums">
-                  {formatMoney(r.total, currency)}
-                </p>
-                <ShareBar percent={percent} />
-                <p className="mt-2 text-ink-muted">{percent}% всех расходов</p>
-              </Card>
-            </li>
+            <section key={type} className={i > 0 ? 'mt-8' : ''}>
+              <h2 className="mb-3 font-display text-lg font-bold">{title}</h2>
+              {items.length === 0 ? (
+                <p className="text-ink-muted">Пока нет групп</p>
+              ) : (
+                <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {items.map((c) => (
+                    <li key={c.id}>
+                      <CategoryCard
+                        category={c}
+                        onOpen={() => setTarget({ kind: 'edit', category: c })}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
           );
         })}
-      </ul>
 
-      <h2 className="mt-8 mb-3 font-display text-lg font-bold">Доходы</h2>
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {incomeRows.map((r) => (
-          <li key={r.id}>
-            <Card>
-              <h3 className="font-display text-lg font-bold">{r.name}</h3>
-              <p className="mt-1 font-display text-3xl font-extrabold text-income tabular-nums">
-                {formatMoney(r.total, currency)}
-              </p>
-            </Card>
-          </li>
-        ))}
-      </ul>
-      <DemoNote />
+      {target && (
+        <CategoryDialog
+          // A new key per opened target resets the form state.
+          key={target.kind === 'edit' ? target.category.id : 'new'}
+          target={target}
+          onClose={() => setTarget(null)}
+        />
+      )}
     </>
+  );
+}
+
+function CategoryCard({
+  category,
+  onOpen,
+}: {
+  category: Category;
+  onOpen: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={`${category.name}: изменить`}
+      className="w-full text-left"
+    >
+      <Card className="flex items-center gap-4 transition-colors hover:bg-brand-50">
+        <CategoryBadge icon={category.icon} color={category.color} size={48} />
+        <span className="font-display text-lg font-bold">{category.name}</span>
+      </Card>
+    </button>
   );
 }
