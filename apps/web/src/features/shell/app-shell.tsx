@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLogout, useMe } from '@/features/auth/hooks';
+import { CurrencySelect } from '@/features/currencies/currency-select';
 
 const NAV = [
   { href: '/', label: 'Обзор' },
@@ -50,6 +51,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {user && (
           <div className="mt-auto space-y-2 px-3 text-sm text-nav-text">
             <p className="truncate">{user.email}</p>
+            <CurrencySelect className="w-full rounded-lg bg-white/10 px-2 py-1.5 font-bold" />
             <button
               type="button"
               onClick={() => logout.mutate()}
@@ -66,14 +68,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <header className="flex items-center justify-between bg-brand-700 px-4 py-3 text-white md:hidden">
           <p className="font-display text-lg font-extrabold">Семейный бюджет</p>
           {user && (
-            <button
-              type="button"
-              onClick={() => logout.mutate()}
-              disabled={logout.isPending}
-              className="text-sm font-bold underline disabled:opacity-50"
-            >
-              Выйти
-            </button>
+            <div className="flex items-center gap-3">
+              <CurrencySelect className="rounded-lg bg-white/10 px-2 py-1 text-sm font-bold" />
+              <button
+                type="button"
+                onClick={() => logout.mutate()}
+                disabled={logout.isPending}
+                className="text-sm font-bold underline disabled:opacity-50"
+              >
+                Выйти
+              </button>
+            </div>
           )}
         </header>
         <main className="mx-auto max-w-5xl p-4 md:p-8">{children}</main>

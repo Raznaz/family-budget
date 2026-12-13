@@ -28,7 +28,7 @@ describe('currencies (e2e)', () => {
 
   it('is part of the supported list that the default currency is picked from', () => {
     expect(SUPPORTED_CURRENCIES).toEqual(
-      expect.arrayContaining(['UAH', 'USD', 'EUR', 'PLN']),
+      expect.arrayContaining(['UAH', 'USD', 'EUR']),
     );
     expect(SUPPORTED_CURRENCIES).toContain(DEFAULT_CURRENCY);
     expect(DEFAULT_CURRENCY).toBe('UAH');
@@ -55,6 +55,32 @@ describe('currencies (e2e)', () => {
       code: 'UAH',
       name: expect.stringMatching(/\S/),
     });
+  });
+
+  it('lets the user switch to another supported currency', async () => {
+    const { cookie } = await openSession();
+
+    const res = await request(http)
+      .patch('/api/users/me/currency')
+      .set('Cookie', cookie)
+      .send({ currency: 'USD' })
+      .expect(200);
+    expect(res.body.currency).toBe('USD');
+
+    const me = await request(http)
+      .get('/api/auth/me')
+      .set('Cookie', cookie)
+      .expect(200);
+    expect(me.body.currency).toBe('USD');
+  });
+
+  it.each(['RUB', 'PLN', 'usd', ''])('rejects %p as a currency', async (c) => {
+    const { cookie } = await openSession();
+    await request(http)
+      .patch('/api/users/me/currency')
+      .set('Cookie', cookie)
+      .send({ currency: c })
+      .expect(400);
   });
 
   it('answers 401 without a session', async () => {
