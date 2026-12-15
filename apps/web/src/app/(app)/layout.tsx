@@ -1,4 +1,4 @@
-import { AppShell } from '@/features/shell/app-shell';
+import { AppShell } from '@/widgets/app-shell';
 
 export default function AppLayout({
   children,

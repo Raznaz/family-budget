@@ -1,6 +1,6 @@
 // ISO 4217 codes the app supports. To add a currency, append its code here:
 // User.currency is a plain CHAR(3), so no migration is needed.
-export const SUPPORTED_CURRENCIES = ['UAH', 'USD', 'EUR', 'PLN'] as const;
+export const SUPPORTED_CURRENCIES = ['UAH', 'USD', 'EUR'] as const;
 
 export type SupportedCurrency = (typeof SUPPORTED_CURRENCIES)[number];
 

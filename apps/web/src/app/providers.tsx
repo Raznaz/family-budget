@@ -8,7 +8,7 @@ import {
 } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { useState } from 'react';
-import { ApiError, redirectToLogin } from '@/lib/api';
+import { ApiError, redirectToLogin } from '@/shared/api';
 
 function handleError(error: Error) {
   if (error instanceof ApiError && error.status === 401) redirectToLogin();

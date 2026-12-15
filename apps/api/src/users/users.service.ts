@@ -17,4 +17,8 @@ export class UsersService {
   findById(id: string) {
     return this.prisma.user.findUnique({ where: { id } });
   }
+
+  updateCurrency(id: string, currency: string) {
+    return this.prisma.user.update({ where: { id }, data: { currency } });
+  }
 }
