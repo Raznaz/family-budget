@@ -1,4 +1,4 @@
-import { TransactionForm } from '@/features/transactions/transaction-form';
+import { TransactionForm } from '@/features/add-transaction';
 
 export default async function NewTransactionPage({
   searchParams,

@@ -1,4 +1,4 @@
-import { Stats } from '@/features/stats/stats';
+import { Stats } from '@/views/stats';
 
 export default function StatsPage() {
   return <Stats />;

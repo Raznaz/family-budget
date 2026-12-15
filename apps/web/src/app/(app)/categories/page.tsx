@@ -1,4 +1,4 @@
-import { CategoryGrid } from '@/features/categories/category-grid';
+import { CategoryGrid } from '@/views/categories';
 
 export default function CategoriesPage() {
   return <CategoryGrid />;
