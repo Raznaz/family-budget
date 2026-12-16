@@ -1,0 +1,159 @@
+{
+  "common": {
+    "appName": "Family Budget",
+    "loading": "Loading…",
+    "cancel": "Cancel",
+    "income": "Income",
+    "expense": "Expense",
+    "incomes": "Income",
+    "expenses": "Expenses",
+    "group": "Category",
+    "demoNote": "Demo data: real data arrives in the categories, transactions and monthly-summary phases"
+  },
+  "meta": {
+    "description": "Track income and expenses by category",
+    "login": "Sign in",
+    "register": "Sign up"
+  },
+  "nav": {
+    "sections": "Sections",
+    "dashboard": "Overview",
+    "transactions": "Transactions",
+    "categories": "Categories",
+    "stats": "Statistics",
+    "collapse": "Collapse menu",
+    "expand": "Expand menu"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light theme",
+    "dark": "Dark theme",
+    "system": "System theme"
+  },
+  "language": { "label": "Language" },
+  "profile": {
+    "label": "Profile",
+    "currency": "Currency",
+    "logout": "Sign out"
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "submit": "Sign in",
+      "altText": "No account yet?",
+      "altLabel": "Sign up"
+    },
+    "register": {
+      "title": "Sign up",
+      "submit": "Create account",
+      "altText": "Already have an account?",
+      "altLabel": "Sign in"
+    },
+    "name": "Name (optional)",
+    "email": "Email",
+    "password": "Password",
+    "pending": "Please wait…",
+    "errors": {
+      "401": "Wrong email or password",
+      "409": "This email is already registered",
+      "429": "Too many attempts, try again in a minute",
+      "generic": "The request failed, please try again later"
+    },
+    "validation": {
+      "email": "Enter a valid email",
+      "passwordRequired": "Enter a password",
+      "passwordMin": "At least 8 characters",
+      "nameMax": "At most 100 characters"
+    }
+  },
+  "category": {
+    "newTitle": "New category",
+    "editTitle": "Edit category",
+    "optionsError": "Could not load icons and colors",
+    "typeFixed": "Type: {type} (cannot be changed)",
+    "typeLabel": "Category type",
+    "name": "Name",
+    "icon": "Icon",
+    "color": "Color",
+    "colorValue": "Color {hex}",
+    "save": "Save",
+    "create": "Create",
+    "confirmDelete": "Really delete?",
+    "delete": "Delete",
+    "errors": {
+      "duplicate": "A category with this name already exists",
+      "hasTransactions": "This category has transactions: move or delete them first",
+      "generic": "Something went wrong, please try again"
+    },
+    "validation": {
+      "nameRequired": "Enter a name",
+      "nameMax": "At most 30 characters",
+      "iconRequired": "Choose an icon",
+      "colorRequired": "Choose a color"
+    }
+  },
+  "categories": {
+    "title": "Categories",
+    "subtitle": "Your own expense and income categories",
+    "new": "+ New category",
+    "loadError": "Could not load categories.",
+    "retry": "Retry",
+    "none": "No categories yet",
+    "edit": "{name}: edit"
+  },
+  "transactionForm": {
+    "typeLabel": "Transaction type",
+    "amount": "Amount",
+    "newGroup": "+ New",
+    "loadError": "Could not load categories",
+    "date": "Date",
+    "comment": "Comment (optional)",
+    "save": "Save",
+    "saveHint": "Saving arrives in the transactions phase"
+  },
+  "dashboard": {
+    "addIncome": "+ Income",
+    "addExpense": "+ Expense",
+    "balance": "Balance",
+    "recent": "Recent transactions",
+    "topGroups": "Top categories"
+  },
+  "transactions": {
+    "today": "Today",
+    "week": "Week",
+    "month": "Month",
+    "custom": "Custom period",
+    "customHint": "Arrives with real transactions",
+    "allGroups": "All categories",
+    "empty": "No transactions for this period"
+  },
+  "stats": { "whereMoneyWent": "Where the money went: {month}" },
+  "month": { "previous": "Previous month", "next": "Next month" },
+  "demo": {
+    "categories": {
+      "salary": "Salary",
+      "food": "Groceries",
+      "utilities": "Utilities",
+      "transport": "Transport",
+      "cafe": "Cafes and leisure",
+      "health": "Health",
+      "other": "Other"
+    },
+    "notes": {
+      "t1": "ATB",
+      "t2": "Taxi",
+      "t3": "Pizza",
+      "t4": "Pharmacy",
+      "t5": "Electricity",
+      "t6": "Market",
+      "t7": "Salary",
+      "t8": "Internet",
+      "t9": "Supermarket",
+      "t10": "Metro",
+      "t11": "Cinema",
+      "t12": "Doctor",
+      "t13": "Gift",
+      "t14": "Advance"
+    }
+  }
+}

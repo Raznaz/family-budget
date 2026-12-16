@@ -1,17 +1,19 @@
 'use client';
 
 import { Monitor, Moon, Sun } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { useLocalStorage } from '@/shared/lib';
 import { applyTheme, isTheme, THEME_KEY, type Theme } from './theme';
 
-const OPTIONS: { value: Theme; label: string; Icon: typeof Sun }[] = [
-  { value: 'light', label: 'Светлая тема', Icon: Sun },
-  { value: 'dark', label: 'Тёмная тема', Icon: Moon },
-  { value: 'system', label: 'Системная тема', Icon: Monitor },
+const OPTIONS: { value: Theme; Icon: typeof Sun }[] = [
+  { value: 'light', Icon: Sun },
+  { value: 'dark', Icon: Moon },
+  { value: 'system', Icon: Monitor },
 ];
 
 export function ThemeSwitch() {
+  const t = useTranslations('theme');
   const [stored, setStored] = useLocalStorage(THEME_KEY, 'system');
   const theme: Theme = isTheme(stored) ? stored : 'system';
 
@@ -27,17 +29,17 @@ export function ThemeSwitch() {
   return (
     <div
       role="radiogroup"
-      aria-label="Тема"
+      aria-label={t('label')}
       className="flex rounded-full bg-brand-100 p-0.5"
     >
-      {OPTIONS.map(({ value, label, Icon }) => (
+      {OPTIONS.map(({ value, Icon }) => (
         <button
           key={value}
           type="button"
           role="radio"
           aria-checked={theme === value}
-          aria-label={label}
-          title={label}
+          aria-label={t(value)}
+          title={t(value)}
           onClick={() => setStored(value)}
           className={`flex size-8 items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none ${
             theme === value

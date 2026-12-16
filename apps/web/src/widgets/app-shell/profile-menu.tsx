@@ -1,6 +1,7 @@
 'use client';
 
 import { LogOut } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { useMe } from '@/entities/user';
 import { useLogout } from '@/features/logout';
@@ -9,6 +10,7 @@ import { CurrencySelect } from '@/features/switch-currency';
 export function ProfileMenu() {
   const { data: user } = useMe();
   const logout = useLogout();
+  const t = useTranslations('profile');
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -36,7 +38,7 @@ export function ProfileMenu() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label="Профиль"
+        aria-label={t('label')}
         aria-expanded={open}
         aria-haspopup="true"
         className="flex size-9 items-center justify-center rounded-full bg-brand-500 font-bold text-white focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none"
@@ -50,7 +52,7 @@ export function ProfileMenu() {
             <p className="truncate text-sm text-ink-muted">{user.email}</p>
           </div>
           <label className="block text-sm font-bold text-ink-muted">
-            Валюта
+            {t('currency')}
             <CurrencySelect className="mt-1 w-full rounded-lg bg-brand-100 px-2 py-1.5 font-bold text-ink" />
           </label>
           <button
@@ -60,7 +62,7 @@ export function ProfileMenu() {
             className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 font-bold text-expense hover:bg-brand-100 disabled:opacity-50"
           >
             <LogOut className="size-4" aria-hidden />
-            Выйти
+            {t('logout')}
           </button>
         </div>
       )}

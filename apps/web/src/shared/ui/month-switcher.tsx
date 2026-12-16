@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale, useTranslations } from 'next-intl';
 import { monthName } from '../lib/month';
 
 export function MonthSwitcher({
@@ -9,6 +10,8 @@ export function MonthSwitcher({
   month: Date;
   onChange: (month: Date) => void;
 }) {
+  const t = useTranslations('month');
+  const locale = useLocale();
   const shift = (delta: number) =>
     onChange(new Date(month.getFullYear(), month.getMonth() + delta, 1));
   const button =
@@ -19,18 +22,18 @@ export function MonthSwitcher({
       <button
         type="button"
         onClick={() => shift(-1)}
-        aria-label="Предыдущий месяц"
+        aria-label={t('previous')}
         className={button}
       >
         ‹
       </button>
       <h2 className="min-w-36 text-center font-display text-lg font-bold capitalize">
-        {monthName(month)}
+        {monthName(month, locale)}
       </h2>
       <button
         type="button"
         onClick={() => shift(1)}
-        aria-label="Следующий месяц"
+        aria-label={t('next')}
         className={button}
       >
         ›

@@ -1,6 +1,7 @@
 'use client';
 
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { isActive, NAV } from './nav';
@@ -13,8 +14,10 @@ export function Sidebar({
   onToggle: () => void;
 }) {
   const pathname = usePathname();
+  const t = useTranslations('nav');
+  const tCommon = useTranslations('common');
   const Toggle = collapsed ? PanelLeftOpen : PanelLeftClose;
-  const toggleLabel = collapsed ? 'Развернуть меню' : 'Свернуть меню';
+  const toggleLabel = collapsed ? t('expand') : t('collapse');
 
   return (
     <aside
@@ -27,9 +30,7 @@ export function Sidebar({
       >
         {!collapsed && (
           <p className="font-display text-xl leading-tight font-extrabold text-white">
-            Семейный
-            <br />
-            бюджет
+            {tCommon('appName')}
           </p>
         )}
         <button
@@ -43,8 +44,9 @@ export function Sidebar({
           <Toggle className="size-5" aria-hidden />
         </button>
       </div>
-      <nav aria-label="Разделы" className="mt-6 space-y-1.5">
-        {NAV.map(({ href, label, Icon }) => {
+      <nav aria-label={t('sections')} className="mt-6 space-y-1.5">
+        {NAV.map(({ href, id, Icon }) => {
+          const label = t(id);
           const active = isActive(pathname, href);
           return (
             <Link

@@ -2,6 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Check } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { ApiError } from '@/shared/api';
@@ -18,7 +19,7 @@ import {
   useDeleteCategory,
   useUpdateCategory,
 } from './hooks';
-import { categorySchema, type CategoryValues } from './schemas';
+import { createCategorySchema, type CategoryValues } from './schemas';
 
 export type DialogTarget =
   { kind: 'create'; type: CategoryType } | { kind: 'edit'; category: Category };
@@ -27,10 +28,9 @@ const field =
   'mt-1.5 block w-full rounded-xl border border-brand-200 bg-surface px-4 py-3 text-lg';
 const label = 'block font-bold text-ink-muted';
 
-const TYPE_TEXT: Record<CategoryType, string> = {
-  EXPENSE: 'Расход',
-  INCOME: 'Доход',
-};
+const TYPE_KEY = { EXPENSE: 'expense', INCOME: 'income' } as const;
+
+type ErrorTranslate = ReturnType<typeof useTranslations<'category.errors'>>;
 
 // Mounted only while open: a native <dialog> gives the focus trap and Esc.
 export function CategoryDialog({
@@ -42,6 +42,8 @@ export function CategoryDialog({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const options = useCategoryOptions();
+  const t = useTranslations('category');
+  const tCommon = useTranslations('common');
 
   useEffect(() => {
     const dialog = ref.current;
@@ -60,7 +62,7 @@ export function CategoryDialog({
         id="category-dialog-title"
         className="mb-4 font-display text-xl font-bold"
       >
-        {target.kind === 'create' ? 'Новая группа' : 'Изменить группу'}
+        {target.kind === 'create' ? t('newTitle') : t('editTitle')}
       </h2>
       {options.data ? (
         <CategoryForm
@@ -70,23 +72,19 @@ export function CategoryDialog({
         />
       ) : (
         <p className="text-ink-muted">
-          {options.isError
-            ? 'Не удалось загрузить иконки и цвета'
-            : 'Загрузка…'}
+          {options.isError ? t('optionsError') : tCommon('loading')}
         </p>
       )}
     </dialog>
   );
 }
 
-function messageFor(error: unknown) {
+function messageFor(error: unknown, t: ErrorTranslate) {
   if (error instanceof ApiError) {
-    if (error.status === 409) {
-      return 'Группа с таким названием уже есть';
-    }
+    if (error.status === 409) return t('duplicate');
     return error.message;
   }
-  return 'Что-то пошло не так, попробуйте ещё раз';
+  return t('generic');
 }
 
 function CategoryForm({
@@ -98,6 +96,10 @@ function CategoryForm({
   options: CategoryOptions;
   close: () => void;
 }) {
+  const t = useTranslations('category');
+  const tCommon = useTranslations('common');
+  const tErrors = useTranslations('category.errors');
+  const tValidation = useTranslations('category.validation');
   const editing = target.kind === 'edit' ? target.category : null;
   const [type, setType] = useState<CategoryType>(
     target.kind === 'create' ? target.type : target.category.type,
@@ -115,7 +117,7 @@ function CategoryForm({
     control,
     formState: { errors },
   } = useForm<CategoryValues>({
-    resolver: zodResolver(categorySchema),
+    resolver: zodResolver(createCategorySchema(tValidation)),
     defaultValues: {
       name: editing?.name ?? '',
       icon: editing?.icon ?? options.icons[0],
@@ -143,11 +145,13 @@ function CategoryForm({
   return (
     <form onSubmit={onSubmit} className="space-y-5" noValidate>
       {editing ? (
-        <p className="text-ink-muted">Тип: {TYPE_TEXT[type]} (не меняется)</p>
+        <p className="text-ink-muted">
+          {t('typeFixed', { type: tCommon(TYPE_KEY[type]) })}
+        </p>
       ) : (
         <div
           role="group"
-          aria-label="Тип группы"
+          aria-label={t('typeLabel')}
           className="grid grid-cols-2 gap-3"
         >
           {(['EXPENSE', 'INCOME'] as const).map((value) => (
@@ -162,14 +166,14 @@ function CategoryForm({
                   : 'bg-brand-100 hover:bg-brand-200'
               }`}
             >
-              {TYPE_TEXT[value]}
+              {tCommon(TYPE_KEY[value])}
             </button>
           ))}
         </div>
       )}
 
       <label className={label}>
-        Название
+        {t('name')}
         <input
           type="text"
           autoComplete="off"
@@ -185,7 +189,7 @@ function CategoryForm({
       </label>
 
       <fieldset>
-        <legend className={label}>Иконка</legend>
+        <legend className={label}>{t('icon')}</legend>
         <div className="mt-1.5 grid grid-cols-6 gap-2 sm:grid-cols-9">
           {options.icons.map((key) => (
             <button
@@ -208,13 +212,13 @@ function CategoryForm({
       </fieldset>
 
       <fieldset>
-        <legend className={label}>Цвет</legend>
+        <legend className={label}>{t('color')}</legend>
         <div className="mt-1.5 flex flex-wrap gap-2.5">
           {options.colors.map((hex) => (
             <button
               key={hex}
               type="button"
-              aria-label={`Цвет ${hex}`}
+              aria-label={t('colorValue', { hex })}
               aria-pressed={color === hex}
               onClick={() => setValue('color', hex, { shouldValidate: true })}
               className="flex size-9 items-center justify-center rounded-full text-white ring-offset-2 ring-offset-surface focus-visible:ring-2 focus-visible:ring-brand-700"
@@ -230,18 +234,18 @@ function CategoryForm({
         <p role="alert" className="text-expense">
           {remove.error
             ? remove.error instanceof ApiError && remove.error.status === 409
-              ? 'В группе есть операции: сначала перенесите или удалите их'
-              : messageFor(remove.error)
-            : messageFor(error)}
+              ? tErrors('hasTransactions')
+              : messageFor(remove.error, tErrors)
+            : messageFor(error, tErrors)}
         </p>
       )}
 
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={pending} className={primaryButton}>
-          {editing ? 'Сохранить' : 'Создать'}
+          {editing ? t('save') : t('create')}
         </button>
         <button type="button" onClick={close} className={secondaryButton}>
-          Отмена
+          {tCommon('cancel')}
         </button>
         {editing &&
           (confirmDelete ? (
@@ -251,7 +255,7 @@ function CategoryForm({
               onClick={onDelete}
               className="ml-auto rounded-xl bg-expense px-5 py-2.5 font-bold text-white disabled:opacity-50"
             >
-              Точно удалить?
+              {t('confirmDelete')}
             </button>
           ) : (
             <button
@@ -259,7 +263,7 @@ function CategoryForm({
               onClick={() => setConfirmDelete(true)}
               className="ml-auto px-3 py-2.5 font-bold text-expense underline"
             >
-              Удалить
+              {t('delete')}
             </button>
           ))}
       </div>
