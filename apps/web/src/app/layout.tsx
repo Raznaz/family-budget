@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Nunito, Nunito_Sans } from 'next/font/google';
+import { themeInitScript } from '@/features/switch-theme';
 import { Providers } from './providers';
 import './globals.css';
 
@@ -21,7 +22,14 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ru" className={`${nunito.variable} ${nunitoSans.variable}`}>
+    <html
+      lang="ru"
+      suppressHydrationWarning
+      className={`${nunito.variable} ${nunitoSans.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="min-h-screen bg-brand-50 font-sans text-ink antialiased">
         <Providers>{children}</Providers>
       </body>
