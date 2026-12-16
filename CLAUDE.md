@@ -43,6 +43,13 @@ Use the `/git-commit` skill. Rules:
 - Stage explicit paths only (no `git add -A`/`.`); never commit `.env*` or other secrets.
 - Never commit on `main`; one phase = one branch. Never skip hooks, never push unless asked.
 
+## Git workflow (GitHub Flow)
+
+- `main` is always working; all changes go through a pull request, never directly.
+- Every new feature, fix or refactor gets its own short-lived branch before the first edit, named `<type>/<kebab-description>` (`feat/`, `fix/`, `refactor/`, `docs/`, `chore/`). Frontend work for a feature goes in its own branch, separate from the API branch (e.g. `feat/transactions-web`).
+- Branch off up-to-date `main`. If the work needs an unmerged PR, branch off that PR's branch and retarget the new PR to `main` once the base is merged.
+- One branch = one PR = one phase from `ROADMAP.md`; merge after review, then delete the branch.
+
 ## Configuration
 
 - `apps/api/.env` (from `apps/api/.env.example`): `DATABASE_URL`, `PORT`, `CORS_ORIGIN` (required, `getOrThrow`), `JWT_SECRET`, `JWT_EXPIRES_IN`.
