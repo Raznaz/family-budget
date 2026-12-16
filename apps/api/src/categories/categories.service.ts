@@ -26,6 +26,13 @@ export class CategoriesService {
     return rows.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
   }
 
+  findByIds(userId: string, ids: string[]) {
+    return this.prisma.category.findMany({
+      where: { userId, id: { in: ids } },
+      select: { id: true, name: true, type: true },
+    });
+  }
+
   // A duplicate (user, name, type) is P2002, mapped to 409 by the global filter.
   create(userId: string, dto: CreateCategoryDto) {
     return this.prisma.category.create({ data: { ...dto, userId }, select });

@@ -33,6 +33,16 @@ Run from the repo root unless noted. Dependencies are installed (`npm install`);
 
 Git hooks: husky `pre-commit` runs lint-staged (Prettier on staged files; ESLint --fix on `apps/web` TS/TSX).
 
+## Commits
+
+Use the `/git-commit` skill. Rules:
+
+- Conventional Commits in English: `<type>(<scope>): <imperative description>`, under 72 chars. Scopes: `api`, `web`, `openspec`, `design`; no scope for repo-wide changes.
+- No `Co-Authored-By` or other attribution lines in commits.
+- One logical change per commit; split mixed changes (code, docs, tooling).
+- Stage explicit paths only (no `git add -A`/`.`); never commit `.env*` or other secrets.
+- Never commit on `main`; one phase = one branch. Never skip hooks, never push unless asked.
+
 ## Configuration
 
 - `apps/api/.env` (from `apps/api/.env.example`): `DATABASE_URL`, `PORT`, `CORS_ORIGIN` (required, `getOrThrow`), `JWT_SECRET`, `JWT_EXPIRES_IN`.
