@@ -10,14 +10,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const collapsed = state === 'collapsed';
 
   return (
-    <div className="min-h-screen md:flex">
-      <Sidebar
+    <div className="min-h-screen">
+      <TopBar
         collapsed={collapsed}
         onToggle={() => setState(collapsed ? 'expanded' : 'collapsed')}
       />
-      <div className="min-w-0 flex-1 pb-24 md:pb-0">
-        <TopBar />
-        <main className="mx-auto max-w-5xl p-4 md:p-8">{children}</main>
+      <div className="md:flex">
+        <Sidebar collapsed={collapsed} />
+        <div className="min-w-0 flex-1 pb-24 md:pb-0">
+          <main className="mx-auto max-w-5xl p-4 md:p-8">{children}</main>
+        </div>
       </div>
       <BottomNav />
     </div>
