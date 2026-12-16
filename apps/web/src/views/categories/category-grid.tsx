@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Card, PageHeader, primaryButton } from '@/shared/ui';
 import {
@@ -10,14 +11,16 @@ import {
 } from '@/entities/category';
 import { CategoryDialog, type DialogTarget } from '@/features/manage-category';
 
-const SECTIONS: { type: CategoryType; title: string }[] = [
-  { type: 'EXPENSE', title: 'Расходы' },
-  { type: 'INCOME', title: 'Доходы' },
+const SECTIONS: { type: CategoryType; titleKey: 'expenses' | 'incomes' }[] = [
+  { type: 'EXPENSE', titleKey: 'expenses' },
+  { type: 'INCOME', titleKey: 'incomes' },
 ];
 
 export function CategoryGrid() {
   const { data: categories, isPending, isError, refetch } = useCategories();
   const [target, setTarget] = useState<DialogTarget | null>(null);
+  const t = useTranslations('categories');
+  const tCommon = useTranslations('common');
 
   return (
     <>
@@ -28,32 +31,34 @@ export function CategoryGrid() {
             onClick={() => setTarget({ kind: 'create', type: 'EXPENSE' })}
             className={primaryButton}
           >
-            + Новая группа
+            {t('new')}
           </button>
         }
       >
-        <h1 className="font-display text-xl font-bold">Группы</h1>
-        <p className="text-ink-muted">Свои группы расходов и доходов</p>
+        <h1 className="font-display text-xl font-bold">{t('title')}</h1>
+        <p className="text-ink-muted">{t('subtitle')}</p>
       </PageHeader>
 
-      {isPending && <p className="text-ink-muted">Загрузка…</p>}
+      {isPending && <p className="text-ink-muted">{tCommon('loading')}</p>}
       {isError && (
         <p role="alert" className="text-expense">
-          Не удалось загрузить группы.{' '}
+          {t('loadError')}{' '}
           <button type="button" onClick={() => refetch()} className="underline">
-            Повторить
+            {t('retry')}
           </button>
         </p>
       )}
 
       {categories &&
-        SECTIONS.map(({ type, title }, i) => {
+        SECTIONS.map(({ type, titleKey }, i) => {
           const items = categories.filter((c) => c.type === type);
           return (
             <section key={type} className={i > 0 ? 'mt-8' : ''}>
-              <h2 className="mb-3 font-display text-lg font-bold">{title}</h2>
+              <h2 className="mb-3 font-display text-lg font-bold">
+                {tCommon(titleKey)}
+              </h2>
               {items.length === 0 ? (
-                <p className="text-ink-muted">Пока нет групп</p>
+                <p className="text-ink-muted">{t('none')}</p>
               ) : (
                 <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {items.map((c) => (
@@ -89,11 +94,12 @@ function CategoryCard({
   category: Category;
   onOpen: () => void;
 }) {
+  const t = useTranslations('categories');
   return (
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`${category.name}: изменить`}
+      aria-label={t('edit', { name: category.name })}
       className="w-full text-left"
     >
       <Card className="flex items-center gap-4 transition-colors hover:bg-brand-50">

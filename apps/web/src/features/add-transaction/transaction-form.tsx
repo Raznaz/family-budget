@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useCategories, type CategoryType } from '@/entities/category';
@@ -22,6 +23,8 @@ export function TransactionForm({
   initialType: CategoryType;
 }) {
   const { data: user } = useMe();
+  const t = useTranslations('transactionForm');
+  const tCommon = useTranslations('common');
   const [type, setType] = useState<CategoryType>(initialType);
   const [categoryId, setCategoryId] = useState('');
   const { data: all, isPending, isError } = useCategories();
@@ -40,15 +43,15 @@ export function TransactionForm({
     >
       <div
         role="group"
-        aria-label="Тип операции"
+        aria-label={t('typeLabel')}
         className="grid grid-cols-2 gap-3"
       >
         {(
           [
-            ['EXPENSE', 'Расход'],
-            ['INCOME', 'Доход'],
+            ['EXPENSE', 'expense'],
+            ['INCOME', 'income'],
           ] as const
-        ).map(([value, text]) => (
+        ).map(([value, key]) => (
           <button
             key={value}
             type="button"
@@ -60,13 +63,13 @@ export function TransactionForm({
                 : 'bg-brand-100 hover:bg-brand-200'
             }`}
           >
-            {text}
+            {tCommon(key)}
           </button>
         ))}
       </div>
 
       <label className={label}>
-        Сумма
+        {t('amount')}
         <div className="relative">
           <input
             type="text"
@@ -81,7 +84,7 @@ export function TransactionForm({
       </label>
 
       <fieldset>
-        <legend className={label}>Группа</legend>
+        <legend className={label}>{tCommon('group')}</legend>
         <div className="mt-1.5 flex flex-wrap gap-2.5">
           {categories.map((c) => {
             const on = c.id === selected;
@@ -106,24 +109,26 @@ export function TransactionForm({
             href="/categories"
             className="rounded-full border border-brand-200 bg-surface px-5 py-2.5 font-bold hover:bg-brand-100"
           >
-            + Новая
+            {t('newGroup')}
           </Link>
         </div>
-        {isPending && <p className="mt-2 text-ink-muted">Загрузка…</p>}
+        {isPending && (
+          <p className="mt-2 text-ink-muted">{tCommon('loading')}</p>
+        )}
         {isError && (
           <p role="alert" className="mt-2 text-expense">
-            Не удалось загрузить группы
+            {t('loadError')}
           </p>
         )}
       </fieldset>
 
       <label className={label}>
-        Дата
+        {t('date')}
         <input type="date" defaultValue={today()} className={field} />
       </label>
 
       <label className={label}>
-        Комментарий (не обязательно)
+        {t('comment')}
         <input type="text" className={field} />
       </label>
 
@@ -131,16 +136,16 @@ export function TransactionForm({
         <button
           type="submit"
           disabled
-          title="Сохранение появится в фазе transactions"
+          title={t('saveHint')}
           className={`${primaryButton} flex-1`}
         >
-          Сохранить
+          {t('save')}
         </button>
         <Link
           href="/"
           className="px-3 py-2.5 font-bold text-ink-muted underline"
         >
-          Отмена
+          {tCommon('cancel')}
         </Link>
       </div>
       <DemoNote />

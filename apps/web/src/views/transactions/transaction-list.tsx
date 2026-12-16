@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useMe } from '@/entities/user';
 import { categoryOf, DEMO_CATEGORIES, DEMO_TRANSACTIONS } from '@/shared/demo';
@@ -8,24 +9,20 @@ import { Card, DemoNote } from '@/shared/ui';
 
 type Period = 'today' | 'week' | 'month';
 
-const PERIODS: { id: Period; label: string }[] = [
-  { id: 'today', label: 'Сегодня' },
-  { id: 'week', label: 'Неделя' },
-  { id: 'month', label: 'Месяц' },
-];
+const PERIODS: Period[] = ['today', 'week', 'month'];
 
 const chip =
   'rounded-full border px-4 py-2 font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50';
 const chipOff = 'border-brand-200 bg-surface hover:bg-brand-100';
 const chipOn = 'border-brand-500 bg-brand-500 text-white';
 
-function dayLabel(month: Date, day: number) {
+function dayLabel(month: Date, day: number, locale: string) {
   const date = new Date(month.getFullYear(), month.getMonth(), day);
-  const dm = new Intl.DateTimeFormat('ru-RU', {
+  const dm = new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     month: 'long',
   }).format(date);
-  const weekday = new Intl.DateTimeFormat('ru-RU', { weekday: 'long' }).format(
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(
     date,
   );
   return `${dm}, ${weekday}`;
@@ -33,6 +30,10 @@ function dayLabel(month: Date, day: number) {
 
 export function TransactionList() {
   const { data: user } = useMe();
+  const t = useTranslations('transactions');
+  const tCommon = useTranslations('common');
+  const tDemo = useTranslations('demo');
+  const locale = useLocale();
   const [period, setPeriod] = useState<Period>('month');
   const [categoryId, setCategoryId] = useState('');
   const [month] = useState(currentMonth);
@@ -58,33 +59,33 @@ export function TransactionList() {
       <div className="mb-5 flex flex-wrap items-center gap-3">
         {PERIODS.map((p) => (
           <button
-            key={p.id}
+            key={p}
             type="button"
-            aria-pressed={period === p.id}
-            onClick={() => setPeriod(p.id)}
-            className={`${chip} ${period === p.id ? chipOn : chipOff}`}
+            aria-pressed={period === p}
+            onClick={() => setPeriod(p)}
+            className={`${chip} ${period === p ? chipOn : chipOff}`}
           >
-            {p.label}
+            {t(p)}
           </button>
         ))}
         <button
           type="button"
           disabled
-          title="Появится вместе с реальными операциями"
+          title={t('customHint')}
           className={`${chip} ${chipOff}`}
         >
-          Свой период
+          {t('custom')}
         </button>
         <select
-          aria-label="Группа"
+          aria-label={tCommon('group')}
           value={categoryId}
           onChange={(e) => setCategoryId(e.target.value)}
           className={`${chip} ${chipOff}`}
         >
-          <option value="">Все группы</option>
+          <option value="">{t('allGroups')}</option>
           {DEMO_CATEGORIES.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.name}
+              {tDemo(`categories.${c.id}`)}
             </option>
           ))}
         </select>
@@ -92,25 +93,23 @@ export function TransactionList() {
 
       {days.size === 0 ? (
         <Card>
-          <p className="py-8 text-center text-ink-muted">
-            За этот период операций нет
-          </p>
+          <p className="py-8 text-center text-ink-muted">{t('empty')}</p>
         </Card>
       ) : (
         <div className="space-y-2">
           {[...days].map(([day, items]) => {
             const net = items.reduce(
-              (sum, t) =>
+              (sum, tx) =>
                 sum +
-                (categoryOf(t.categoryId).type === 'INCOME'
-                  ? t.amount
-                  : -t.amount),
+                (categoryOf(tx.categoryId).type === 'INCOME'
+                  ? tx.amount
+                  : -tx.amount),
               0,
             );
             return (
               <section key={day}>
                 <h2 className="flex justify-between gap-3 py-2 font-display text-lg font-bold">
-                  <span>{dayLabel(month, day)}</span>
+                  <span>{dayLabel(month, day, locale)}</span>
                   <span
                     className={`tabular-nums ${net >= 0 ? 'text-income' : 'text-expense'}`}
                   >
@@ -118,15 +117,16 @@ export function TransactionList() {
                       Math.abs(net),
                       net >= 0 ? 'INCOME' : 'EXPENSE',
                       currency,
+                      locale,
                     )}
                   </span>
                 </h2>
                 <ul className="divide-y divide-brand-200 border-b border-brand-200">
-                  {items.map((t) => {
-                    const c = categoryOf(t.categoryId);
+                  {items.map((tx) => {
+                    const c = categoryOf(tx.categoryId);
                     return (
                       <li
-                        key={t.id}
+                        key={tx.id}
                         className="grid grid-cols-[1fr_auto] items-center gap-x-4 py-3 sm:grid-cols-[1fr_12rem_auto]"
                       >
                         <span className="flex items-center gap-3 truncate">
@@ -134,15 +134,15 @@ export function TransactionList() {
                             aria-hidden
                             className="size-3 shrink-0 rounded-full bg-brand-500"
                           />
-                          {t.note}
+                          {tDemo(`notes.${tx.id}`)}
                         </span>
                         <span className="order-3 col-span-2 pl-6 text-sm text-ink-muted sm:order-none sm:col-span-1 sm:pl-0 sm:text-base">
-                          {c.name}
+                          {tDemo(`categories.${c.id}`)}
                         </span>
                         <span
                           className={`font-bold tabular-nums ${c.type === 'INCOME' ? 'text-income' : 'text-expense'}`}
                         >
-                          {formatSigned(t.amount, c.type, currency)}
+                          {formatSigned(tx.amount, c.type, currency, locale)}
                         </span>
                       </li>
                     );

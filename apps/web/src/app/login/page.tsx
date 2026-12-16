@@ -1,7 +1,11 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import { AuthForm } from '@/features/auth-by-email';
 
-export const metadata: Metadata = { title: 'Вход — Family Budget' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('meta');
+  return { title: `${t('login')} — Family Budget` };
+}
 
 export default function LoginPage() {
   return <AuthForm mode="login" />;

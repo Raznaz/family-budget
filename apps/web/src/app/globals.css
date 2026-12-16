@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Design tokens: see docs/design/DESIGN.md. */
 @theme {
   --color-brand-50: #f1f7f1;
@@ -15,7 +17,27 @@
   --color-surface: #fcfefc;
   --color-track: #e3efe5;
   --color-nav-text: #c4decc;
+  --color-sidebar: #14432f;
   --radius-card: 1.25rem;
   --font-sans: var(--font-nunito-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Dark theme: same tokens, remapped. brand-700 doubles as accent text, so it turns light. */
+.dark {
+  color-scheme: dark;
+  --color-brand-50: #0e1a13;
+  --color-brand-100: #1b2d22;
+  --color-brand-200: #2b4134;
+  --color-brand-500: #2b8f5f;
+  --color-brand-600: #34a06c;
+  --color-brand-700: #9fd9b8;
+  --color-income: #4cc38a;
+  --color-expense: #ec8a74;
+  --color-ink: #e4f0e7;
+  --color-ink-muted: #9db5a6;
+  --color-surface: #15241b;
+  --color-track: #263a2e;
+  --color-nav-text: #a9c9b4;
+  --color-sidebar: #0a1d14;
 }

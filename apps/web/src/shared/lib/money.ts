@@ -1,7 +1,7 @@
 const MINUS = '−';
 
-export function formatMoney(amount: number, currency: string) {
-  return new Intl.NumberFormat('ru-RU', {
+export function formatMoney(amount: number, currency: string, locale: string) {
+  return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency,
     maximumFractionDigits: 0,
@@ -13,6 +13,7 @@ export function formatSigned(
   amount: number,
   type: 'INCOME' | 'EXPENSE',
   currency: string,
+  locale: string,
 ) {
-  return `${type === 'INCOME' ? '+' : MINUS}${formatMoney(amount, currency)}`;
+  return `${type === 'INCOME' ? '+' : MINUS}${formatMoney(amount, currency, locale)}`;
 }
