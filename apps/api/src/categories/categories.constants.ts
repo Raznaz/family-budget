@@ -1,5 +1,5 @@
 // Icon keys are lucide icon names (kebab-case). The web app maps each key to
-// a component (features/categories/icons.ts); keep both lists in sync. An
+// a component (entities/category/icons.tsx); keep both lists in sync. An
 // unknown key renders as a fallback icon there, so drift never breaks a screen.
 // Category.icon is a plain string: adding an icon needs no migration.
 export const CATEGORY_ICONS = [
