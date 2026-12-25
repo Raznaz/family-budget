@@ -26,6 +26,14 @@ export class CategoriesService {
     return rows.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
   }
 
+  /**
+   * Finds the user's categories among the given ids.
+   *
+   * @param userId - Owner of the categories.
+   * @param ids - Category ids.
+   * @returns `id`, `name` and `type` of each match; unknown and foreign ids are absent.
+   * @throws {Error} Only on a database failure.
+   */
   findByIds(userId: string, ids: string[]) {
     return this.prisma.category.findMany({
       where: { userId, id: { in: ids } },

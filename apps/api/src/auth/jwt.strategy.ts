@@ -8,8 +8,14 @@ import { toPublicUser } from '../users/public-user';
 import { FindUserByIdQuery } from '../users/queries/find-user-by-id.query';
 import { ACCESS_TOKEN_COOKIE } from './auth.constants';
 
+/** Verifies the HS256 JWT from the `access_token` cookie. */
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
+  /**
+   * @param config - Source of `JWT_SECRET`.
+   * @param queryBus - Used to load the user.
+   * @throws {TypeError} At startup: `JWT_SECRET` is not set.
+   */
   constructor(
     config: ConfigService,
     private readonly queryBus: QueryBus,
@@ -23,7 +29,13 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  // Becomes request.user. A token for a deleted user is rejected.
+  /**
+   * Turns a verified token into `request.user`.
+   *
+   * @param payload - Token payload; `sub` is the user id.
+   * @returns The `PublicUser`.
+   * @throws {UnauthorizedException} 401: the user no longer exists.
+   */
   async validate(payload: { sub: string }) {
     const user = await this.queryBus.execute(
       new FindUserByIdQuery(payload.sub),

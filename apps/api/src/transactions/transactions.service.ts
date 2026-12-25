@@ -35,22 +35,49 @@ const selectWithCategory = {
 
 type Row = { amount: Prisma.Decimal; date: Date };
 
-// Decimal as "1000.00", @db.Date as "YYYY-MM-DD".
+/**
+ * Converts a database row to its API shape.
+ *
+ * @param row - Row with a Decimal `amount` and a `date`.
+ * @returns Copy of the row with `amount` as "1000.00" and `date` as "YYYY-MM-DD".
+ */
 const serialize = <T extends Row>(row: T) => ({
   ...row,
   amount: row.amount.toFixed(2),
   date: row.date.toISOString().slice(0, 10),
 });
 
+/**
+ * Converts a calendar day to a Date at UTC midnight.
+ *
+ * @param day - Day as "YYYY-MM-DD", already validated.
+ * @returns The Date; an Invalid Date for a malformed string (no exception).
+ */
 const toDate = (day: string) => new Date(`${day}T00:00:00.000Z`);
 
+/**
+ * Business rules of transactions. Every method is scoped by the owner's id.
+ * Database errors are not caught here: `PrismaExceptionFilter` maps them to HTTP.
+ */
 @Injectable()
 export class TransactionsService {
+  /**
+   * @param prisma - Database client; this module owns the `transaction` table.
+   * @param queryBus - Used to read categories, which another module owns.
+   */
   constructor(
     private readonly prisma: PrismaService,
     private readonly queryBus: QueryBus,
   ) {}
 
+  /**
+   * Lists the user's transactions of one type, newest first.
+   *
+   * @param userId - Owner of the transactions.
+   * @param q - `type`, plus optional `dateFrom`, `dateTo` (both inclusive) and `categoryId`.
+   * @returns `{ data }`: serialized transactions with their category; empty if nothing matches.
+   * @throws {BadRequestException} 400: `dateFrom` is after `dateTo`.
+   */
   async list(userId: string, q: ListTransactionsQuery) {
     if (q.dateFrom && q.dateTo && q.dateFrom > q.dateTo) {
       throw new BadRequestException('dateFrom must not be after dateTo');
@@ -71,6 +98,14 @@ export class TransactionsService {
     return { data: rows.map(serialize) };
   }
 
+  /**
+   * Returns one transaction with its category.
+   *
+   * @param userId - Owner of the transaction.
+   * @param id - Transaction id.
+   * @returns The serialized transaction with its category.
+   * @throws {NotFoundException} 404: unknown id or another user's transaction.
+   */
   async get(userId: string, id: string) {
     const row = await this.prisma.transaction.findFirst({
       where: { id, userId },
@@ -80,6 +115,16 @@ export class TransactionsService {
     return serialize(row);
   }
 
+  /**
+   * Creates a transaction. Its `type` is copied from the category, never taken from the client.
+   *
+   * @param userId - Owner of the new transaction.
+   * @param dto - Amount, category, date and optional note.
+   * @returns The serialized transaction without the embedded category.
+   * @throws {BadRequestException} 400: `date` is in the future (by UTC).
+   * @throws {NotFoundException} 404: unknown or another user's category.
+   * @throws {Prisma.PrismaClientKnownRequestError} P2003 (409): the category was deleted after the check.
+   */
   async create(userId: string, dto: CreateTransactionDto) {
     assertNotFuture(dto.date);
     const category = await this.findCategory(userId, dto.categoryId);
@@ -97,6 +142,19 @@ export class TransactionsService {
     return serialize(row);
   }
 
+  /**
+   * Partially updates a transaction; omitted fields keep their values.
+   *
+   * @param userId - Owner of the transaction.
+   * @param id - Transaction id.
+   * @param dto - Fields to change. A new category must have the same type.
+   * @returns The serialized updated transaction without the embedded category.
+   * @throws {BadRequestException} 400: `date` is in the future (by UTC).
+   * @throws {NotFoundException} 404: unknown or foreign transaction or category.
+   * @throws {ConflictException} 409: the category type differs from the transaction type.
+   * @throws {Prisma.PrismaClientKnownRequestError} P2025 (404) or P2003 (409): the
+   * transaction or the category was deleted after the check.
+   */
   async update(userId: string, id: string, dto: UpdateTransactionDto) {
     if (dto.date) assertNotFuture(dto.date);
     const current = await this.prisma.transaction.findFirst({
@@ -125,11 +183,29 @@ export class TransactionsService {
     return serialize(row);
   }
 
-  // Not the owner's or unknown id is P2025, mapped to 404 by the global filter.
+  /**
+   * Deletes a transaction.
+   *
+   * @param userId - Owner of the transaction.
+   * @param id - Transaction id.
+   * @returns Nothing.
+   * @throws {Prisma.PrismaClientKnownRequestError} P2025 (404): unknown id or another
+   * user's transaction.
+   */
   async remove(userId: string, id: string) {
     await this.prisma.transaction.delete({ where: { id, userId } });
   }
 
+  /**
+   * Sums one calendar month by type and category.
+   *
+   * @param userId - Owner of the transactions.
+   * @param year - Calendar year.
+   * @param month - Month, 1-12.
+   * @returns `{ month, year, income, expense, balance }`. `income` and `expense` hold
+   * `total` and `byCategory` (largest first); `balance` is income minus expense.
+   * Amounts are strings with two decimals. An empty month gives zeros.
+   */
   async summary(userId: string, year: number, month: number) {
     const groups = await this.prisma.transaction.groupBy({
       by: ['type', 'categoryId'],
@@ -149,6 +225,12 @@ export class TransactionsService {
     );
     const names = new Map(categories.map((c) => [c.id, c.name]));
 
+    /**
+     * Builds the totals of one transaction type from the grouped rows.
+     *
+     * @param type - INCOME or EXPENSE.
+     * @returns `total` as a Decimal and `byCategory` sorted by amount, descending.
+     */
     const part = (type: TransactionType) => {
       const items = groups
         .filter((g) => g.type === type)
@@ -179,7 +261,14 @@ export class TransactionsService {
     };
   }
 
-  // Foreign and unknown categories look the same: 404.
+  /**
+   * Reads one of the user's categories through the QueryBus.
+   *
+   * @param userId - Owner of the category.
+   * @param categoryId - Category id.
+   * @returns The category's `id`, `name` and `type`.
+   * @throws {NotFoundException} 404: unknown or another user's category.
+   */
   private async findCategory(userId: string, categoryId: string) {
     const [category] = await this.queryBus.execute(
       new FindCategoriesQuery(userId, [categoryId]),
@@ -189,6 +278,13 @@ export class TransactionsService {
   }
 }
 
+/**
+ * Rejects a day later than today (UTC).
+ *
+ * @param day - Day as "YYYY-MM-DD".
+ * @returns Nothing.
+ * @throws {BadRequestException} 400: the day is in the future.
+ */
 function assertNotFuture(day: string) {
   if (day > new Date().toISOString().slice(0, 10)) {
     throw new BadRequestException('date must not be in the future');
