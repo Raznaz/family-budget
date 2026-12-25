@@ -6,7 +6,7 @@ context: |
   MVP is single-user (no households yet); do not add multi-tenant abstractions.
   Data isolation: every Prisma query is scoped by the JWT userId; another user's resource is 404, not 403.
   Money: Decimal(12,2) in DB, decimal string in API JSON, never JS floats.
-  Transaction dates are YYYY-MM-DD; months are YYYY-MM.
+  Transaction dates are YYYY-MM-DD; a month is passed as two numbers, month (1-12) and year.
   Prisma errors map to HTTP in one global filter: P2002 -> 409, P2003 -> 409, P2025 -> 404.
   Transaction.type is derived from its category on the server; clients never send it.
   API behavior is covered by e2e tests (supertest) against a real Postgres test database.
