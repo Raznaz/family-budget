@@ -14,6 +14,13 @@ export class UsersService {
     return this.prisma.user.findUnique({ where: { email } });
   }
 
+  /**
+   * Finds a user by id.
+   *
+   * @param id - User id.
+   * @returns The `User` row (includes `passwordHash`) or `null`.
+   * @throws {Error} Only on a database failure.
+   */
   findById(id: string) {
     return this.prisma.user.findUnique({ where: { id } });
   }

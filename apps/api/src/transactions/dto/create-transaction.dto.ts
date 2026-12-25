@@ -9,6 +9,10 @@ import {
 } from 'class-validator';
 import { IsDateOnly } from './is-date-only';
 
+/**
+ * Body of `POST /transactions`. The `ValidationPipe` answers 400 when a field is
+ * invalid and drops unknown fields such as `type` or `userId`.
+ */
 export class CreateTransactionDto {
   @ApiProperty({ example: '1500.00', description: '> 0, up to 999999999.99' })
   @Transform(({ value }: { value: unknown }) =>
