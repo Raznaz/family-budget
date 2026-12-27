@@ -1,17 +1,31 @@
+import type { useTranslations } from 'next-intl';
 import { z } from 'zod';
 
-const email = z.string().trim().pipe(z.email('Введите корректный email'));
+// Built per render with the `auth.validation` translator so errors follow the language.
+type Translate = ReturnType<typeof useTranslations<'auth.validation'>>;
 
-export const loginSchema = z.object({
-  email,
-  password: z.string().min(1, 'Введите пароль'),
-});
+export function createAuthSchemas(t: Translate) {
+  const email = z
+    .string()
+    .trim()
+    .pipe(z.email(t('email')));
+  return {
+    loginSchema: z.object({
+      email,
+      password: z.string().min(1, t('passwordRequired')),
+    }),
+    registerSchema: z.object({
+      email,
+      password: z.string().min(8, t('passwordMin')).max(128),
+      name: z.string().trim().max(100, t('nameMax')).optional(),
+    }),
+  };
+}
 
-export const registerSchema = z.object({
-  email,
-  password: z.string().min(8, 'Минимум 8 символов').max(128),
-  name: z.string().trim().max(100, 'Не больше 100 символов').optional(),
-});
+export type RegisterValues = z.input<
+  ReturnType<typeof createAuthSchemas>['registerSchema']
+>;
 
-export type LoginValues = z.input<typeof loginSchema>;
-export type RegisterValues = z.input<typeof registerSchema>;
+export type LoginValues = z.input<
+  ReturnType<typeof createAuthSchemas>['loginSchema']
+>;

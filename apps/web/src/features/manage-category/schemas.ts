@@ -1,15 +1,16 @@
+import type { useTranslations } from 'next-intl';
 import { z } from 'zod';
+
+type Translate = ReturnType<typeof useTranslations<'category.validation'>>;
 
 // Icon and colour are picked from lists the API serves and validates, so the
 // form only checks that something is chosen.
-export const categorySchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, 'Введите название')
-    .max(30, 'Не больше 30 символов'),
-  icon: z.string().min(1, 'Выберите иконку'),
-  color: z.string().min(1, 'Выберите цвет'),
-});
+export function createCategorySchema(t: Translate) {
+  return z.object({
+    name: z.string().trim().min(1, t('nameRequired')).max(30, t('nameMax')),
+    icon: z.string().min(1, t('iconRequired')),
+    color: z.string().min(1, t('colorRequired')),
+  });
+}
 
-export type CategoryValues = z.input<typeof categorySchema>;
+export type CategoryValues = z.input<ReturnType<typeof createCategorySchema>>;

@@ -40,3 +40,10 @@ Use the `/git-commit` skill. Rules:
 - One logical change per commit, so each can be reviewed and reverted on its own; split mixed changes (code, docs, tooling).
 - Stage explicit paths (no `git add -A`/`.`), so local files and secrets such as `.env*` never get in.
 - Never commit on `main`: it changes only through PRs. One phase = one branch. Never skip hooks; fix what they report. Push only when asked.
+
+## Git workflow (GitHub Flow)
+
+- `main` is always working; all changes go through a pull request, never directly.
+- Every new feature, fix or refactor gets its own short-lived branch before the first edit, named `<type>/<kebab-description>` (`feat/`, `fix/`, `refactor/`, `docs/`, `chore/`). Frontend work for a feature goes in its own branch, separate from the API branch (e.g. `feat/transactions-web`).
+- Branch off up-to-date `main`. If the work needs an unmerged PR, branch off that PR's branch and retarget the new PR to `main` once the base is merged.
+- One branch = one PR = one phase from `ROADMAP.md`; merge after review, then delete the branch.

@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useMe } from '@/entities/user';
 import { categoryOf, DEMO_TRANSACTIONS, demoTotals } from '@/shared/demo';
@@ -15,6 +16,10 @@ import { currentMonth, formatMoney, formatSigned } from '@/shared/lib';
 
 export function Dashboard() {
   const { data: user } = useMe();
+  const t = useTranslations('dashboard');
+  const tCommon = useTranslations('common');
+  const tDemo = useTranslations('demo');
+  const locale = useLocale();
   const [month, setMonth] = useState(currentMonth);
 
   if (!user) return null;
@@ -33,10 +38,10 @@ export function Dashboard() {
               href="/transactions/new?type=income"
               variant="secondary"
             >
-              + Доход
+              {t('addIncome')}
             </LinkButton>
             <LinkButton href="/transactions/new?type=expense">
-              + Расход
+              {t('addExpense')}
             </LinkButton>
           </>
         }
@@ -46,58 +51,58 @@ export function Dashboard() {
 
       <div className="grid gap-4 md:grid-cols-3">
         <div className="rounded-card border border-brand-200 bg-brand-100 p-5">
-          <p className="text-ink-muted">Остаток</p>
+          <p className="text-ink-muted">{t('balance')}</p>
           <p className="mt-1 font-display text-3xl font-extrabold tabular-nums">
-            {formatMoney(balance, currency)}
+            {formatMoney(balance, currency, locale)}
           </p>
         </div>
         <Card>
-          <p className="text-ink-muted">Доходы</p>
+          <p className="text-ink-muted">{tCommon('incomes')}</p>
           <p className="mt-1 font-display text-3xl font-extrabold text-income tabular-nums">
-            {formatSigned(income, 'INCOME', currency)}
+            {formatSigned(income, 'INCOME', currency, locale)}
           </p>
         </Card>
         <Card>
-          <p className="text-ink-muted">Расходы</p>
+          <p className="text-ink-muted">{tCommon('expenses')}</p>
           <p className="mt-1 font-display text-3xl font-extrabold text-expense tabular-nums">
-            {formatSigned(expense, 'EXPENSE', currency)}
+            {formatSigned(expense, 'EXPENSE', currency, locale)}
           </p>
         </Card>
       </div>
 
       <div className="mt-4 grid gap-4 md:grid-cols-2">
-        <Card title="Последние операции">
+        <Card title={t('recent')}>
           <ul className="divide-y divide-brand-200">
-            {recent.map((t) => {
-              const c = categoryOf(t.categoryId);
+            {recent.map((tx) => {
+              const c = categoryOf(tx.categoryId);
               return (
                 <li
-                  key={t.id}
+                  key={tx.id}
                   className="flex items-center justify-between gap-3 py-2.5"
                 >
                   <span className="truncate">
-                    {c.name} · {t.note}
+                    {tDemo(`categories.${c.id}`)} · {tDemo(`notes.${tx.id}`)}
                   </span>
                   <span
                     className={`font-bold tabular-nums ${c.type === 'INCOME' ? 'text-income' : 'text-expense'}`}
                   >
-                    {formatSigned(t.amount, c.type, currency)}
+                    {formatSigned(tx.amount, c.type, currency, locale)}
                   </span>
                 </li>
               );
             })}
           </ul>
         </Card>
-        <Card title="Главные группы">
+        <Card title={t('topGroups')}>
           <ul className="space-y-3">
             {expenseRows.slice(0, 3).map((r) => {
               const percent = Math.round((r.total / expense) * 100);
               return (
                 <li key={r.id}>
                   <div className="mb-1 flex justify-between gap-3">
-                    <span>{r.name}</span>
+                    <span>{tDemo(`categories.${r.id}`)}</span>
                     <span className="tabular-nums">
-                      {formatMoney(r.total, currency)} · {percent}%
+                      {formatMoney(r.total, currency, locale)} · {percent}%
                     </span>
                   </div>
                   <ShareBar percent={percent} />
