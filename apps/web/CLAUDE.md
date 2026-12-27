@@ -33,7 +33,7 @@ Run from the repo root.
 
 ## Screens
 
-Screens live in the `(app)` route group inside `AppShell` (sidebar on desktop, bottom nav on phone). The dashboard shows the real month by category, opens one expense category and adds transactions in a dialog (`features/add-transaction`); its ring chart is the next stage. Transaction list and stats still render `shared/demo` (`ROADMAP.md` phases 3–4).
+Screens live in the `(app)` route group inside `AppShell` (sidebar on desktop, bottom nav on phone). The dashboard shows the real month by category, draws the expense ring, opens one expense category and adds transactions in a dialog (`features/add-transaction`). Transaction list and stats still render `shared/demo` (`ROADMAP.md` phases 3–4).
 
 UI design reference: `docs/design/DESIGN.md` at the repo root (tokens, layout, screen mockups). Read it before UI work; features it lists as outside `ROADMAP.md` need a decision first.
 
