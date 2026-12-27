@@ -91,7 +91,8 @@ export function CategoryBadge({
 }: {
   icon: string;
   color: string | null;
-  size?: number;
+  /** Pixels, or a CSS length. */
+  size?: number | string;
   /** Colour on the border and icon instead of the fill. */
   outlined?: boolean;
 }) {
@@ -109,7 +110,7 @@ export function CategoryBadge({
           : { backgroundColor: paint }),
       }}
     >
-      <Icon size={size * 0.55} />
+      <Icon size={typeof size === 'number' ? size * 0.55 : '55%'} />
     </span>
   );
 }
