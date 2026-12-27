@@ -1,7 +1,6 @@
 export {
   Card,
   DemoNote,
-  LinkButton,
   PageHeader,
   ShareBar,
   cardClass,

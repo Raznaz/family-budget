@@ -1,1 +1,1 @@
-export { TransactionForm } from './transaction-form';
+export { AddTransactionDialog } from './add-transaction-dialog';

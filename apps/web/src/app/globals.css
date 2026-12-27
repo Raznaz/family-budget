@@ -12,6 +12,8 @@
   --color-brand-700: #14432f;
   --color-income: #1f7a4d;
   --color-expense: #a8432f;
+  --color-spend: #a8432f;
+  --color-spend-hover: #8f3726;
   --color-ink: #163528;
   --color-ink-muted: #4c6357;
   --color-surface: #fcfefc;
@@ -34,6 +36,7 @@
   --color-brand-700: #9fd9b8;
   --color-income: #4cc38a;
   --color-expense: #ec8a74;
+  --color-spend-hover: #bd4f39;
   --color-ink: #e4f0e7;
   --color-ink-muted: #9db5a6;
   --color-surface: #15241b;
