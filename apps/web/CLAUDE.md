@@ -33,7 +33,7 @@ Run from the repo root.
 
 ## Screens
 
-Screens live in the `(app)` route group inside `AppShell` (sidebar on desktop, bottom nav on phone). Dashboard, transaction list and stats still render `shared/demo`, and the add form does not save yet (`ROADMAP.md` phases 3–4).
+Screens live in the `(app)` route group inside `AppShell` (sidebar on desktop, bottom nav on phone). The dashboard shows the real month and adds transactions in a dialog (`features/add-transaction`); transaction list and stats still render `shared/demo` (`ROADMAP.md` phases 3–4).
 
 UI design reference: `docs/design/DESIGN.md` at the repo root (tokens, layout, screen mockups). Read it before UI work; features it lists as outside `ROADMAP.md` need a decision first.
 
