@@ -54,7 +54,6 @@ A broken existing behavior is Important. For every changed or removed function, 
 
 - Formatting and anything Prettier or ESLint would fix.
 - `package-lock.json`, generated Prisma client, `openspec/changes/archive/`.
-- Missing web tests: the web app has no test setup yet.
 - Demo data in `shared/demo` that `ROADMAP.md` schedules for a later phase.
 - Household or multi-tenant support: out of scope for the MVP.
 
