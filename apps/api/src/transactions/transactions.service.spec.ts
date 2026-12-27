@@ -81,18 +81,26 @@ describe('TransactionsService', () => {
     expect(prisma.transaction.update).not.toHaveBeenCalled();
   });
 
-  it('accepts today (UTC) and rejects tomorrow', async () => {
-    jest.useFakeTimers({ now: new Date('2026-03-10T23:30:00.000Z') });
-    queryBus.execute.mockResolvedValue([{ id: 'c1', type: 'EXPENSE' }]);
-    prisma.transaction.create.mockResolvedValue(row);
-    await expect(
-      service.create('u1', { ...dto, date: '2026-03-10' }),
-    ).resolves.toBeDefined();
-    await expect(
-      service.create('u1', { ...dto, date: '2026-03-11' }),
-    ).rejects.toBeInstanceOf(BadRequestException);
-    expect(prisma.transaction.create).toHaveBeenCalledTimes(1);
-  });
+  it.each([
+    // 23:00 UTC: it is already 2 March east of UTC.
+    ['2026-03-01T23:00:00.000Z', '2026-03-02', '2026-03-03'],
+    // 05:00 UTC: still 1 March even at UTC+14.
+    ['2026-03-01T05:00:00.000Z', '2026-03-01', '2026-03-02'],
+  ])(
+    'at %s accepts %s and rejects %s, by the date in UTC+14',
+    async (now, latest, tooLate) => {
+      jest.useFakeTimers({ now: new Date(now) });
+      queryBus.execute.mockResolvedValue([{ id: 'c1', type: 'EXPENSE' }]);
+      prisma.transaction.create.mockResolvedValue(row);
+      await expect(
+        service.create('u1', { ...dto, date: latest }),
+      ).resolves.toBeDefined();
+      await expect(
+        service.create('u1', { ...dto, date: tooLate }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(prisma.transaction.create).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it('does not create with a category the user does not have', async () => {
     queryBus.execute.mockResolvedValue([]);

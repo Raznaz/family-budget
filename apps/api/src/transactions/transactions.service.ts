@@ -121,7 +121,7 @@ export class TransactionsService {
    * @param userId - Owner of the new transaction.
    * @param dto - Amount, category, date and optional note.
    * @returns The serialized transaction without the embedded category.
-   * @throws {BadRequestException} 400: `date` is in the future (by UTC).
+   * @throws {BadRequestException} 400: `date` is in the future (see `assertNotFuture`).
    * @throws {NotFoundException} 404: unknown or another user's category.
    * @throws {Prisma.PrismaClientKnownRequestError} P2003 (409): the category was deleted after the check.
    */
@@ -149,7 +149,7 @@ export class TransactionsService {
    * @param id - Transaction id.
    * @param dto - Fields to change. A new category must have the same type.
    * @returns The serialized updated transaction without the embedded category.
-   * @throws {BadRequestException} 400: `date` is in the future (by UTC).
+   * @throws {BadRequestException} 400: `date` is in the future (see `assertNotFuture`).
    * @throws {NotFoundException} 404: unknown or foreign transaction or category.
    * @throws {ConflictException} 409: the category type differs from the transaction type.
    * @throws {Prisma.PrismaClientKnownRequestError} P2025 (404) or P2003 (409): the
@@ -279,14 +279,17 @@ export class TransactionsService {
 }
 
 /**
- * Rejects a day later than today (UTC).
+ * Rejects a day later than today in UTC+14, the easternmost time zone. "Today" of
+ * any client passes, whatever its zone; the web form limits the choice to the
+ * client's own today.
  *
  * @param day - Day as "YYYY-MM-DD".
  * @returns Nothing.
  * @throws {BadRequestException} 400: the day is in the future.
  */
 function assertNotFuture(day: string) {
-  if (day > new Date().toISOString().slice(0, 10)) {
+  const latest = new Date(Date.now() + 14 * 60 * 60 * 1000);
+  if (day > latest.toISOString().slice(0, 10)) {
     throw new BadRequestException('date must not be in the future');
   }
 }
