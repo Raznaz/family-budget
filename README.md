@@ -28,7 +28,7 @@ API доступно по `http://localhost:4000/api`, Swagger — `http://local
 ## Скрипты (корень)
 
 - `dev` — api и web параллельно
-- `build`, `lint`, `test` — по всем workspaces
+- `build`, `lint`, `test` — по всем workspaces (`test` — unit-тесты, запускается и на коммите; e2e запускаются вручную)
 - `npm run test:e2e -w apps/api` — e2e API на реальном Postgres (нужен `db:up`; база `<имя>_test` создаётся и мигрируется автоматически)
 - `format` / `format:check` — Prettier (на коммите запускается автоматически через husky + lint-staged)
 - `db:up` / `db:down` — Postgres в Docker

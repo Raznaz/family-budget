@@ -161,7 +161,7 @@ Ground your thinking in these. They are constraints for you to follow, not conte
 
 Think freely. When insights crystallize, you might offer:
 
-- "This feels solid enough to start a change. Want me to create a proposal?"
+- The summary and `openspec-propose` offer from **Ending Discovery**
 - Or keep exploring - no pressure to formalize
 
 A user's request to capture a new change confirms creation and the artifacts they requested. An accepted offer confirms only what you offered. Once creation is confirmed, follow the configured Create actions within normal tool permissions. Run `auto` actions without asking again and ask before running `suggest` actions. Outside those actions, write only the confirmed change artifacts. Ask before expanding the capture scope. Never implement code in Explore.
@@ -338,30 +338,43 @@ You: That changes everything.
 
 ## Ending Discovery
 
-There's no required ending. Discovery might:
+Discovery has no required ending: the user may pause, pivot, or just walk away with clarity. But when decisions have crystallized, close by summarizing them and offering to hand them to `openspec-propose`.
 
-- **Flow into a proposal**: "Would you like me to capture this as a change?"
-- **Result in artifact updates**: "Updated the design with these decisions"
-- **Just provide clarity**: User has what they need, moves on
-- **Continue later**: "We can pick this up anytime"
+### When to offer
 
-When it feels like things are crystallizing, you might summarize:
+Offer once all of these hold:
+
+- The problem and the intended outcome are clear
+- The decisions that block planning (scope, externally observable behavior) are confirmed by the user
+- No relevant change already exists. If one does, offer to update its artifacts instead
+
+Do not offer after every reply. If the user declines or keeps exploring, drop it until something material is decided. If the user asks to wrap up earlier, summarize what you have and list what is still open.
+
+### Small tasks
+
+If the work does not warrant a change (a config tweak, a one-line fix, tooling with no behavior to specify, or the project's own rules say no change is needed), say so directly and recommend doing it without one. Mention `openspec-propose` only as an option.
+
+### The handoff
+
+Show the summary to the user, then ask one direct yes/no question, naming the change you would create:
 
 ```
 ## What We Figured Out
 
-**The problem**: [crystallized understanding]
+**Change name**: <kebab-case>
+**Problem and outcome**: [what and why]
+**Scope**: [in] / [out]
+**Decisions**: [confirmed only, with the reason for each]
+**Rejected options**: [option - why not]
+**Open questions**: [unresolved, or "none"]
+**Findings**: [relevant files, specs, constraints, and existing behavior verified in code]
 
-**The approach**: [if one emerged]
-
-**Open questions**: [if any remain]
-
-**Next steps** (if ready):
-- Ask me to capture this discussion as a change
-- Keep exploring: just keep talking
+Run openspec propose for `<name>` with this summary?
 ```
 
-But this summary is optional. Sometimes the thinking IS the value.
+Keep proposed defaults out of **Decisions**: put anything the user has not accepted under **Open questions**.
+
+On a yes in a separate message, invoke the `openspec-propose` skill (Skill tool) with the whole summary as its arguments, including `--store <id>` if a store is selected. This ends explore mode; `openspec-propose` creates planning artifacts only, never code. Without a yes, write nothing.
 
 ---
 
