@@ -16,7 +16,7 @@ Push the current branch and open a PR whose body follows `.github/PULL_REQUEST_T
 git branch --show-current
 git status --porcelain
 git fetch origin
-git log --oneline origin/main..HEAD
+# After selecting <base> in Step 2, stop if `git log origin/<base>..HEAD` is empty.
 gh pr list --state open --json number,url,headRefName,baseRefName
 ```
 
