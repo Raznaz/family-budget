@@ -27,7 +27,10 @@ export class CreateTransactionDto {
   @IsUUID()
   categoryId: string;
 
-  @ApiProperty({ example: '2026-12-15', description: 'Not in the future' })
+  @ApiProperty({
+    example: '2026-12-15',
+    description: 'Not later than today in UTC+14',
+  })
   @IsDateOnly()
   date: string;
 

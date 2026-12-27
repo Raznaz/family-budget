@@ -80,6 +80,18 @@ describe('transactions (e2e)', () => {
     }).expect(400);
   });
 
+  it('accepts today of the easternmost time zone and rejects the day after', async () => {
+    const cookie = await register('a@b.co');
+    const categoryId = await category(cookie, 'EXPENSE', 'Кафе');
+    const inUtc14 = (days: number) =>
+      new Date(Date.now() + (14 + 24 * days) * 60 * 60 * 1000)
+        .toISOString()
+        .slice(0, 10);
+    const body = { amount: '10.00', categoryId };
+    await create(cookie, { ...body, date: inUtc14(0) }).expect(201);
+    await create(cookie, { ...body, date: inUtc14(1) }).expect(400);
+  });
+
   it('answers 404 for an unknown or foreign category', async () => {
     const cookie = await register('a@b.co');
     const other = await register('c@d.co');
@@ -335,6 +347,17 @@ describe('transactions (e2e)', () => {
         .set('Cookie', cookie)
         .send(patch)
         .expect(400);
+    });
+
+    it('clears the note with null', async () => {
+      const { cookie, body } = await setup();
+      const created = await create(cookie, { ...body, note: 'x' }).expect(201);
+      const res = await request(http)
+        .patch(`/api/transactions/${created.body.id}`)
+        .set('Cookie', cookie)
+        .send({ note: null })
+        .expect(200);
+      expect(res.body.note).toBeNull();
     });
 
     it.each([
