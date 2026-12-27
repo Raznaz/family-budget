@@ -16,7 +16,7 @@
       Перенос нового макета (`docs/design/claude-design`) идёт тремя этапами:
   - [x] **transactions-web** — добавление операции в окне, «Обзор» на настоящих данных. Change: `openspec/changes/archive/2026-12-27-transactions-web`.
   - [x] **home-layout** — суммы по группам с раскрытием операций, открытая группа, нижняя панель. Change: `openspec/changes/archive/2026-12-27-home-layout`.
-  - [x] **home-ring** — кольцо расходов и узкое окно. Change: `openspec/changes/home-ring`.
+  - [x] **home-ring** — кольцо расходов и узкое окно. Change: `openspec/changes/archive/2026-12-27-home-ring`.
 - [ ] 4. **monthly-summary** — сводка за месяц: доход, расход, баланс, разбивка по категориям. Заменяет демо-итоги на «Обзоре» и «Статистике»; удалить `shared/demo`.
 - [ ] 5. **profile-settings** — имя и валюта пользователя (выбор из `GET /api/currencies`; смена валюты не конвертирует суммы; сама смена уже сделана: `PATCH /api/users/me/currency` + селектор в боковом меню).
 - [ ] 6. **household** — общий семейный бюджет (после MVP).
