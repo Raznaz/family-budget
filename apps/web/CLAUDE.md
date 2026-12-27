@@ -17,8 +17,7 @@ Run from the repo root.
 - `npm run dev -w apps/web` — `next dev`, port 3000 (needs the API for data).
 - `npm run build -w apps/web` — production build.
 - `npm run lint` — ESLint (only this workspace has lint).
-
-There are no web tests yet.
+- `npm test -w apps/web` — Vitest + Testing Library (jsdom). Tests are `*.test.ts(x)` next to the code.
 
 ## Configuration
 
