@@ -6,7 +6,7 @@ Stack: Nest.js 12, Prisma 7 with the `pg` driver adapter, PostgreSQL 17. Swagger
 
 ## Done when
 
-For code changes: `npm test`, `npm run test:e2e -w apps/api` and `npm run build -w apps/api` pass. A change in API behavior has an e2e test for it. If a check could not run (for example, no Postgres), say so.
+For code changes: `npm test`, `npm run test:e2e -w apps/api`, `npm run lint -w apps/api` and `npm run build -w apps/api` pass. A change in API behavior has an e2e test for it. If a check could not run (for example, no Postgres), say so.
 
 ## Commands
 
@@ -14,6 +14,7 @@ Run from the repo root. Postgres must be up for migrations and e2e (`npm run db:
 
 - `npm run dev -w apps/api` — `nest start --watch`, port 4000.
 - `npm run build -w apps/api` — `prisma generate`, then `nest build`.
+- `npm run lint -w apps/api` — ESLint with type information (run `npm run db:generate` first on a fresh clone).
 - `npm test` — Jest unit tests.
 - `npm run test:e2e -w apps/api` — e2e (supertest) against a real Postgres; creates and migrates `<DATABASE name>_test` on the same server automatically.
 - Single test: `npm test -w apps/api -- <pattern>` (matches file path), or by name: `npm test -w apps/api -- -t "<test name>"`.
