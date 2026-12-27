@@ -87,20 +87,26 @@ export function CategoryBadge({
   icon,
   color,
   size = 40,
+  outlined = false,
 }: {
   icon: string;
   color: string | null;
   size?: number;
+  /** Colour on the border and icon instead of the fill. */
+  outlined?: boolean;
 }) {
   const Icon = ICONS[icon] ?? Tag;
+  const paint = color ?? FALLBACK_COLOR;
   return (
     <span
       aria-hidden
-      className="inline-flex shrink-0 items-center justify-center rounded-full text-white"
+      className={`inline-flex shrink-0 items-center justify-center rounded-full ${outlined ? 'border-2' : 'text-white'}`}
       style={{
         width: size,
         height: size,
-        backgroundColor: color ?? FALLBACK_COLOR,
+        ...(outlined
+          ? { borderColor: paint, color: paint }
+          : { backgroundColor: paint }),
       }}
     >
       <Icon size={size * 0.55} />

@@ -3,7 +3,12 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { AddTransactionDialog } from '@/features/add-transaction';
-import type { CategoryType } from '@/entities/category';
+import { CategoryDialog } from '@/features/manage-category';
+import {
+  useCategories,
+  type Category,
+  type CategoryType,
+} from '@/entities/category';
 import {
   useSummary,
   useTransactions,
@@ -11,91 +16,90 @@ import {
   type Transaction,
 } from '@/entities/transaction';
 import { useMe } from '@/entities/user';
-import {
-  Card,
-  PageHeader,
-  ShareBar,
-  MonthSwitcher,
-  primaryButton,
-  secondaryButton,
-} from '@/shared/ui';
-import { currentMonth, formatMoney, formatSigned } from '@/shared/lib';
-
-// Newest first across both types: by day, then by when it was entered.
-const byNewest = (a: Transaction, b: Transaction) =>
-  b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt);
+import { Card, MonthSwitcher, secondaryButton } from '@/shared/ui';
+import { currentMonth, formatMoney } from '@/shared/lib';
+import { ActionDock } from './action-dock';
+import { GroupIcons } from './group-icons';
+import { GroupList, type Section } from './group-list';
+import { OpenGroup } from './open-group';
 
 export function Dashboard() {
   const { data: user } = useMe();
   const t = useTranslations('dashboard');
   const tCommon = useTranslations('common');
+  const locale = useLocale();
   const [month, setMonth] = useState(currentMonth);
   const [adding, setAdding] = useState<CategoryType | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Category | null>(null);
+  const categories = useCategories();
   const summary = useSummary(month);
   const expenses = useTransactions('EXPENSE', month);
   const incomes = useTransactions('INCOME', month);
-  const queries = [summary, expenses, incomes];
+  const queries = [categories, summary, expenses, incomes];
 
   if (!user) return null;
 
-  let content;
-  if (queries.some((q) => q.isError)) {
-    content = (
-      <Card>
-        <p role="alert" className="mb-3 text-expense">
-          {t('loadError')}
-        </p>
-        <button
-          type="button"
-          onClick={() => queries.forEach((q) => void q.refetch())}
-          className={secondaryButton}
-        >
-          {t('retry')}
-        </button>
-      </Card>
-    );
-  } else if (!summary.data || !expenses.data || !incomes.data) {
-    content = <p className="text-ink-muted">{tCommon('loading')}</p>;
-  } else {
-    content = (
-      <Overview
-        summary={summary.data}
-        recent={[...expenses.data, ...incomes.data].sort(byNewest).slice(0, 4)}
-        currency={user.currency}
-      />
-    );
-  }
+  const failed = queries.some((q) => q.isError);
+  const data =
+    !failed && categories.data && summary.data && expenses.data && incomes.data
+      ? {
+          categories: categories.data,
+          summary: summary.data,
+          transactions: { EXPENSE: expenses.data, INCOME: incomes.data },
+        }
+      : null;
+  // A group that no longer exists (deleted) counts as closed.
+  const open = data?.categories.find(
+    (c) => c.id === openId && c.type === 'EXPENSE',
+  );
 
   return (
     <>
-      <PageHeader
-        actions={
-          <>
-            <button
-              type="button"
-              onClick={() => setAdding('INCOME')}
-              className={secondaryButton}
-            >
-              {t('addIncome')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setAdding('EXPENSE')}
-              className={primaryButton}
-            >
-              {t('addExpense')}
-            </button>
-          </>
-        }
-      >
+      <div className="mb-4">
         <MonthSwitcher month={month} onChange={setMonth} />
-      </PageHeader>
+      </div>
 
-      {content}
+      {failed && (
+        <Card>
+          <p role="alert" className="mb-3 text-expense">
+            {t('loadError')}
+          </p>
+          <button
+            type="button"
+            onClick={() => queries.forEach((q) => void q.refetch())}
+            className={secondaryButton}
+          >
+            {t('retry')}
+          </button>
+        </Card>
+      )}
+      {!failed && !data && (
+        <p className="text-ink-muted">{tCommon('loading')}</p>
+      )}
+      {data && (
+        <Month
+          {...data}
+          currency={user.currency}
+          open={open}
+          onToggle={(id) => setOpenId(id === openId ? null : id)}
+          onEdit={setEditing}
+          onAdd={() => setAdding('EXPENSE')}
+        />
+      )}
+
+      <ActionDock
+        balance={
+          data &&
+          formatMoney(Number(data.summary.balance), user.currency, locale)
+        }
+        onAdd={setAdding}
+      />
 
       {adding && (
         <AddTransactionDialog
           type={adding}
+          categoryId={open?.id}
           onClose={() => setAdding(null)}
           // Show the month the new transaction landed in.
           onSaved={(date) => {
@@ -104,103 +108,111 @@ export function Dashboard() {
           }}
         />
       )}
+      {editing && (
+        <CategoryDialog
+          key={editing.id}
+          target={{ kind: 'edit', category: editing }}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </>
   );
 }
 
-function Overview({
+function sectionOf(
+  type: CategoryType,
+  part: Summary['income'],
+  categories: Category[],
+  transactions: Transaction[],
+): Section {
+  // The API adds the money up; Number() is for display and shares only.
+  return {
+    type,
+    total: Number(part.total),
+    rows: part.byCategory.map((row) => {
+      const category = categories.find((c) => c.id === row.categoryId);
+      return {
+        id: row.categoryId,
+        name: category?.name ?? row.categoryName,
+        icon: category?.icon ?? 'tag',
+        color: category?.color ?? null,
+        amount: Number(row.amount),
+        transactions: transactions.filter(
+          (tx) => tx.categoryId === row.categoryId,
+        ),
+      };
+    }),
+  };
+}
+
+function Month({
+  categories,
   summary,
-  recent,
+  transactions,
   currency,
+  open,
+  onToggle,
+  onEdit,
+  onAdd,
 }: {
+  categories: Category[];
   summary: Summary;
-  recent: Transaction[];
+  transactions: Record<CategoryType, Transaction[]>;
   currency: string;
+  open?: Category;
+  onToggle: (id: string) => void;
+  onEdit: (group: Category) => void;
+  onAdd: () => void;
 }) {
   const t = useTranslations('dashboard');
-  const tCommon = useTranslations('common');
-  const locale = useLocale();
-  // Number() is for display and shares only: the API adds the money up.
-  const expense = Number(summary.expense.total);
-  const top = summary.expense.byCategory.slice(0, 3);
-  const none = <p className="text-ink-muted">{t('noTransactions')}</p>;
+  const expense = sectionOf(
+    'EXPENSE',
+    summary.expense,
+    categories,
+    transactions.EXPENSE,
+  );
+  const income = sectionOf(
+    'INCOME',
+    summary.income,
+    categories,
+    transactions.INCOME,
+  );
+  const spent = new Map(expense.rows.map((row) => [row.id, row.amount]));
+  const row = expense.rows.find((r) => r.id === open?.id);
 
   return (
-    <>
-      <div className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-card border border-brand-200 bg-brand-100 p-5">
-          <p className="text-ink-muted">{t('balance')}</p>
-          <p className="mt-1 font-display text-3xl font-extrabold tabular-nums">
-            {formatMoney(Number(summary.balance), currency, locale)}
-          </p>
-        </div>
-        <Card>
-          <p className="text-ink-muted">{tCommon('incomes')}</p>
-          <p className="mt-1 font-display text-3xl font-extrabold text-income tabular-nums">
-            {formatSigned(
-              Number(summary.income.total),
-              'INCOME',
-              currency,
-              locale,
-            )}
-          </p>
-        </Card>
-        <Card>
-          <p className="text-ink-muted">{tCommon('expenses')}</p>
-          <p className="mt-1 font-display text-3xl font-extrabold text-expense tabular-nums">
-            {formatSigned(expense, 'EXPENSE', currency, locale)}
-          </p>
-        </Card>
+    <div className="grid items-start gap-4 lg:grid-cols-[13fr_11fr]">
+      <section
+        aria-label={t('groups')}
+        className="rounded-card border border-brand-200 bg-surface p-4"
+      >
+        <GroupIcons
+          groups={categories.filter((c) => c.type === 'EXPENSE')}
+          spent={spent}
+          total={expense.total}
+          currency={currency}
+          openId={open?.id}
+          onToggle={onToggle}
+        />
+      </section>
+      <div
+        aria-live="polite"
+        className={`min-w-0 rounded-card border border-brand-200 bg-surface p-4 ${open ? 'order-first lg:order-none' : ''}`}
+      >
+        {open ? (
+          <OpenGroup
+            group={open}
+            amount={row?.amount ?? 0}
+            transactions={row?.transactions ?? []}
+            currency={currency}
+            onBack={() => onToggle(open.id)}
+            onEdit={() => onEdit(open)}
+            onAdd={onAdd}
+          />
+        ) : (
+          <GroupList sections={[expense, income]} currency={currency} />
+        )}
       </div>
-
-      <div className="mt-4 grid gap-4 md:grid-cols-2">
-        <Card title={t('recent')}>
-          {recent.length === 0 ? (
-            none
-          ) : (
-            <ul className="divide-y divide-brand-200">
-              {recent.map((tx) => (
-                <li
-                  key={tx.id}
-                  className="flex items-center justify-between gap-3 py-2.5"
-                >
-                  <span className="truncate">
-                    {[tx.category.name, tx.note].filter(Boolean).join(' · ')}
-                  </span>
-                  <span
-                    className={`font-bold tabular-nums ${tx.type === 'INCOME' ? 'text-income' : 'text-expense'}`}
-                  >
-                    {formatSigned(Number(tx.amount), tx.type, currency, locale)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-        <Card title={t('topGroups')}>
-          {top.length === 0 ? (
-            none
-          ) : (
-            <ul className="space-y-3">
-              {top.map((row) => {
-                const amount = Number(row.amount);
-                const percent = Math.round((amount / expense) * 100);
-                return (
-                  <li key={row.categoryId}>
-                    <div className="mb-1 flex justify-between gap-3">
-                      <span>{row.categoryName}</span>
-                      <span className="tabular-nums">
-                        {formatMoney(amount, currency, locale)} · {percent}%
-                      </span>
-                    </div>
-                    <ShareBar percent={percent} />
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </Card>
-      </div>
-    </>
+    </div>
   );
 }
