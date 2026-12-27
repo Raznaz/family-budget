@@ -326,6 +326,7 @@ describe('transactions (e2e)', () => {
       // Optional in a PATCH does not mean nullable.
       { amount: null },
       { categoryId: null },
+      { date: null },
     ])('rejects invalid update %j with 400', async (patch) => {
       const { cookie, body } = await setup();
       const created = await create(cookie, body).expect(201);
