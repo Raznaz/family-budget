@@ -1,43 +1,35 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { ApiError } from '@/shared/api';
 import { useLogin, useRegister } from './hooks';
-import { loginSchema, registerSchema, type RegisterValues } from './schemas';
+import { createAuthSchemas, type RegisterValues } from './schemas';
 
-const COPY = {
-  login: {
-    title: 'Вход',
-    submit: 'Войти',
-    alt: {
-      text: 'Нет аккаунта?',
-      href: '/register',
-      label: 'Зарегистрироваться',
-    },
-  },
-  register: {
-    title: 'Регистрация',
-    submit: 'Создать аккаунт',
-    alt: { text: 'Уже есть аккаунт?', href: '/login', label: 'Войти' },
-  },
-} as const;
+const ALT_HREF = { login: '/register', register: '/login' } as const;
 
-function errorMessage(error: unknown) {
+function errorMessage(
+  error: unknown,
+  t: ReturnType<typeof useTranslations<'auth.errors'>>,
+) {
   if (error instanceof ApiError) {
-    if (error.status === 401) return 'Неверный email или пароль';
-    if (error.status === 409) return 'Этот email уже зарегистрирован';
-    if (error.status === 429)
-      return 'Слишком много попыток, попробуйте через минуту';
+    if (error.status === 401) return t('401');
+    if (error.status === 409) return t('409');
+    if (error.status === 429) return t('429');
     if (error.status === 400) return error.message;
   }
-  return 'Не удалось выполнить запрос, попробуйте позже';
+  return t('generic');
 }
 
 export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const isRegister = mode === 'register';
-  const copy = COPY[mode];
+  const t = useTranslations('auth');
+  const tCommon = useTranslations('common');
+  const tErrors = useTranslations('auth.errors');
+  const tValidation = useTranslations('auth.validation');
+  const { loginSchema, registerSchema } = createAuthSchemas(tValidation);
   const login = useLogin();
   const register = useRegister();
   const mutation = isRegister ? register : login;
@@ -62,14 +54,16 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center p-4">
       <p className="mb-4 px-2 font-display text-2xl font-extrabold text-brand-700">
-        Семейный бюджет
+        {tCommon('appName')}
       </p>
       <div className="rounded-card border border-brand-200 bg-surface p-6 shadow-sm">
-        <h1 className="font-display text-2xl font-bold">{copy.title}</h1>
+        <h1 className="font-display text-2xl font-bold">
+          {t(`${mode}.title`)}
+        </h1>
 
         <form onSubmit={onSubmit} noValidate className="mt-6 space-y-4">
           {isRegister && (
-            <Field label="Имя (необязательно)" error={errors.name?.message}>
+            <Field label={t('name')} error={errors.name?.message}>
               <input
                 {...field('name')}
                 type="text"
@@ -79,7 +73,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               />
             </Field>
           )}
-          <Field label="Email" error={errors.email?.message}>
+          <Field label={t('email')} error={errors.email?.message}>
             <input
               {...field('email')}
               type="email"
@@ -88,7 +82,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               className={inputClass}
             />
           </Field>
-          <Field label="Пароль" error={errors.password?.message}>
+          <Field label={t('password')} error={errors.password?.message}>
             <input
               {...field('password')}
               type="password"
@@ -100,7 +94,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
 
           {mutation.isError && (
             <p role="alert" className="text-sm text-expense">
-              {errorMessage(mutation.error)}
+              {errorMessage(mutation.error, tErrors)}
             </p>
           )}
 
@@ -109,17 +103,17 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
             disabled={mutation.isPending}
             className="w-full rounded-xl bg-brand-500 px-5 py-3 font-bold text-white transition-colors hover:bg-brand-600 disabled:opacity-50"
           >
-            {mutation.isPending ? 'Подождите…' : copy.submit}
+            {mutation.isPending ? t('pending') : t(`${mode}.submit`)}
           </button>
         </form>
 
         <p className="mt-6 text-sm text-ink-muted">
-          {copy.alt.text}{' '}
+          {t(`${mode}.altText`)}{' '}
           <Link
-            href={copy.alt.href}
+            href={ALT_HREF[mode]}
             className="font-bold text-brand-500 underline"
           >
-            {copy.alt.label}
+            {t(`${mode}.altLabel`)}
           </Link>
         </p>
       </div>

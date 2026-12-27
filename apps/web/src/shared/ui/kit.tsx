@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 export const cardClass =
@@ -78,10 +79,8 @@ export function ShareBar({ percent }: { percent: number }) {
 }
 
 export function DemoNote() {
+  const t = useTranslations('common');
   return (
-    <p className="mt-6 text-center text-xs text-ink-muted">
-      Демо-данные: реальные появятся в фазах categories, transactions и
-      monthly-summary
-    </p>
+    <p className="mt-6 text-center text-xs text-ink-muted">{t('demoNote')}</p>
   );
 }

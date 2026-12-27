@@ -1,7 +1,5 @@
-export const monthName = (d: Date) =>
-  new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric' }).format(
-    d,
-  );
+export const monthName = (d: Date, locale: string) =>
+  new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(d);
 
 export function currentMonth() {
   const now = new Date();
