@@ -34,9 +34,9 @@ export class CreateTransactionDto {
   @IsDateOnly()
   date: string;
 
-  @ApiPropertyOptional({ maxLength: 255 })
+  @ApiPropertyOptional({ type: String, maxLength: 255, nullable: true })
   @IsOptional()
   @IsString()
   @MaxLength(255)
-  note?: string;
+  note?: string | null;
 }
