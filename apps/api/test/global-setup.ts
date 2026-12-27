@@ -11,6 +11,7 @@ export default async function globalSetup() {
   } catch (error) {
     throw new Error(
       `Cannot connect to Postgres for e2e tests (run "npm run db:up"): ${String(error)}`,
+      { cause: error },
     );
   }
   try {
