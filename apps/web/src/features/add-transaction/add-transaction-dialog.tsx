@@ -48,10 +48,13 @@ function useCreateTransaction() {
 // A native <dialog> gives the focus trap and Esc.
 export function AddTransactionDialog({
   type,
+  categoryId: initialCategoryId = '',
   onClose,
   onSaved,
 }: {
   type: CategoryType;
+  /** Group to preselect; the first of the type if absent or of another type. */
+  categoryId?: string;
   onClose: () => void;
   onSaved: (date: string) => void;
 }) {
@@ -64,7 +67,7 @@ export function AddTransactionDialog({
   const { data: all, isPending, isError } = useCategories();
   const create = useCreateTransaction();
   const [today] = useState(() => toDay(new Date()));
-  const [categoryId, setCategoryId] = useState('');
+  const [categoryId, setCategoryId] = useState(initialCategoryId);
 
   const groups = (all ?? []).filter((c) => c.type === type);
   const selected = groups.some((c) => c.id === categoryId)

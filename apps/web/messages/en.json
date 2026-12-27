@@ -125,14 +125,19 @@
     }
   },
   "dashboard": {
-    "addIncome": "+ Income",
-    "addExpense": "+ Expense",
     "balance": "Balance",
-    "recent": "Recent transactions",
-    "topGroups": "Top categories",
+    "addExpense": "Add expense",
+    "addIncome": "Add income",
     "noTransactions": "No transactions this month",
     "loadError": "Could not load the month.",
-    "retry": "Retry"
+    "retry": "Retry",
+    "groups": "Expense categories",
+    "groupLabel": "{name}: {amount}, {share}",
+    "groupUnused": "{name}: no expenses",
+    "allGroups": "All categories",
+    "editGroup": "Edit category",
+    "groupEmpty": "No transactions in this category this month.",
+    "addToGroup": "Add an expense to this category"
   },
   "transactions": {
     "today": "Today",

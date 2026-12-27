@@ -125,14 +125,19 @@
     }
   },
   "dashboard": {
-    "addIncome": "+ Доход",
-    "addExpense": "+ Расход",
     "balance": "Остаток",
-    "recent": "Последние операции",
-    "topGroups": "Главные группы",
+    "addExpense": "Добавить расход",
+    "addIncome": "Добавить доход",
     "noTransactions": "За этот месяц операций нет",
     "loadError": "Не удалось загрузить месяц.",
-    "retry": "Повторить"
+    "retry": "Повторить",
+    "groups": "Расходы по группам",
+    "groupLabel": "{name}: {amount}, {share}",
+    "groupUnused": "{name}: нет расходов",
+    "allGroups": "Все группы",
+    "editGroup": "Изменить группу",
+    "groupEmpty": "В этой группе за месяц ещё нет операций.",
+    "addToGroup": "Записать расход в эту группу"
   },
   "transactions": {
     "today": "Сегодня",

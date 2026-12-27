@@ -1,5 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api, ApiError } from '@/shared/api';
@@ -12,12 +18,21 @@ vi.mock('@/shared/api', async (original) => ({
 }));
 
 const user = { id: 'u1', email: 'a@b.c', name: null, currency: 'EUR' };
-const food = { id: 'c1', name: 'Food', type: 'EXPENSE', icon: 'tag' };
-const salary = { id: 'c2', name: 'Salary', type: 'INCOME', icon: 'tag' };
+const category = (id: string, name: string, type = 'EXPENSE') => ({
+  id,
+  name,
+  type,
+  icon: 'tag',
+  color: null,
+});
+const food = category('c1', 'Food');
+const home = category('c3', 'Home');
+const fun = category('c4', 'Fun');
+const salary = category('c2', 'Salary', 'INCOME');
 
 const tx = (
   id: string,
-  category: typeof food,
+  of: typeof food,
   amount: string,
   date: string,
   note: string | null = null,
@@ -26,10 +41,16 @@ const tx = (
   amount,
   date,
   note,
-  category,
-  categoryId: category.id,
-  type: category.type,
+  category: of,
+  categoryId: of.id,
+  type: of.type,
   createdAt: `${date}T10:00:00.000Z`,
+});
+
+const group = (of: typeof food, amount: string) => ({
+  categoryId: of.id,
+  categoryName: of.name,
+  amount,
 });
 
 const empty = {
@@ -38,37 +59,38 @@ const empty = {
   balance: '0.00',
 };
 const january = {
-  income: { total: '1000.00', byCategory: [] },
+  income: { total: '1000.00', byCategory: [group(salary, '1000.00')] },
   expense: {
-    total: '0.30',
-    byCategory: [{ categoryId: 'c1', categoryName: 'Food', amount: '0.30' }],
+    total: '40.30',
+    byCategory: [group(home, '40.00'), group(food, '0.30')],
   },
-  balance: '999.70',
+  balance: '959.70',
 };
+const expenses = [
+  tx('t4', food, '0.10', '2026-01-04', 'bread'),
+  tx('t2', food, '0.20', '2026-01-02'),
+  tx('t1', home, '40.00', '2026-01-01', 'rent'),
+];
+const incomes = [tx('t5', salary, '1000.00', '2026-01-05')];
 
-let fail = false;
+let fail: string | null = null;
+let summary: typeof january | typeof empty = january;
 
 function mockApi() {
   vi.mocked(api).mockImplementation((path) => {
     const reply = (value: unknown) => Promise.resolve(value) as Promise<never>;
     if (path === '/auth/me') return reply(user);
-    if (fail) return Promise.reject(new ApiError(500, 'boom'));
+    if (fail && path.startsWith(fail))
+      return Promise.reject(new ApiError(500, 'boom'));
+    if (path === '/categories') return reply([food, fun, home, salary]);
+    if (path === '/categories/options')
+      return reply({ icons: ['tag'], colors: ['#5a6b7a'] });
     const query = new URLSearchParams(path.split('?')[1]);
     if (path.startsWith('/transactions/summary'))
-      return reply(query.get('month') === '1' ? january : empty);
+      return reply(query.get('month') === '1' ? summary : empty);
     if (query.get('dateFrom') !== '2026-01-01') return reply({ data: [] });
     return reply({
-      data:
-        query.get('type') === 'EXPENSE'
-          ? [
-              tx('t4', food, '0.10', '2026-01-04', 'bread'),
-              tx('t2', food, '0.20', '2026-01-02'),
-              tx('t1', food, '0.00', '2026-01-01', 'oldest'),
-            ]
-          : [
-              tx('t5', salary, '900.00', '2026-01-05'),
-              tx('t3', salary, '100.00', '2026-01-03'),
-            ],
+      data: query.get('type') === 'EXPENSE' ? expenses : incomes,
     });
   });
 }
@@ -86,15 +108,24 @@ function renderDashboard() {
   );
 }
 
-const rows = () =>
-  screen.getAllByRole('listitem').map((item) => item.textContent);
+const click = (name: string | RegExp) =>
+  fireEvent.click(screen.getByRole('button', { name }));
+const loaded = () => screen.findByText('€959.70');
+const rows = (section: string) =>
+  within(screen.getByRole('region', { name: section }))
+    .getAllByRole('button')
+    .map((button) => button.textContent);
 
 describe('Dashboard', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 0, 5, 12));
-    fail = false;
+    fail = null;
+    summary = january;
     mockApi();
+    HTMLDialogElement.prototype.showModal = function () {
+      this.open = true;
+    };
   });
 
   afterEach(() => {
@@ -102,52 +133,144 @@ describe('Dashboard', () => {
     vi.clearAllMocks();
   });
 
-  it('shows totals with cents, the four latest and the top groups', async () => {
+  it('lists expense and income groups with their totals', async () => {
     renderDashboard();
-    expect(await screen.findByText('€999.70')).toBeTruthy();
-    expect(screen.getByText('+€1,000')).toBeTruthy();
-    expect(screen.getByText('−€0.30')).toBeTruthy();
-    await waitFor(() =>
-      expect(rows()).toEqual([
-        'Salary+€900',
-        'Food · bread−€0.10',
-        'Salary+€100',
-        'Food−€0.20',
-        'Food€0.30 · 100%',
-      ]),
-    );
+    await loaded();
+    expect(rows('Expenses')).toEqual(['Home−€40', 'Food−€0.30']);
+    expect(rows('Income')).toEqual(['Salary+€1,000']);
+  });
+
+  it('expands groups independently, note or name, newest first', async () => {
+    renderDashboard();
+    await loaded();
+    const section = screen.getByRole('region', { name: 'Expenses' });
+    const row = (name: string) =>
+      within(section).getByRole('button', { name: new RegExp(name) });
+    fireEvent.click(row('Food'));
+    fireEvent.click(row('Home'));
+    expect(row('Food').getAttribute('aria-expanded')).toBe('true');
+    expect(
+      within(section)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent)
+        .filter((text) => /bread|Jan/.test(text ?? '')),
+    ).toEqual(expect.arrayContaining(['breadJan 4−€0.10', 'FoodJan 2−€0.20']));
+    expect(screen.getByText('rent')).toBeTruthy();
+  });
+
+  it('hides a section without transactions', async () => {
+    summary = {
+      ...january,
+      income: empty.income as typeof january.income,
+    };
+    renderDashboard();
+    await loaded();
+    expect(screen.queryByRole('region', { name: 'Income' })).toBeNull();
   });
 
   it('says that a month without transactions is empty', async () => {
     renderDashboard();
-    await screen.findByText('€999.70');
-    fireEvent.click(screen.getByRole('button', { name: 'Previous month' }));
-    await waitFor(() =>
-      expect(screen.getAllByText('No transactions this month')).toHaveLength(2),
-    );
-    // Balance, income and expense: no sign on a zero.
-    expect(screen.getAllByText('€0')).toHaveLength(3);
-    expect(screen.queryAllByRole('listitem')).toHaveLength(0);
+    await loaded();
+    click('Previous month');
+    expect(await screen.findByText('No transactions this month')).toBeTruthy();
+    expect(screen.getByText('€0')).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Expenses' })).toBeNull();
   });
 
-  it('reports a failed load instead of zeros, and retries', async () => {
-    fail = true;
+  it.each(['/transactions/summary', '/categories'])(
+    'reports a failed load of %s, and retries',
+    async (path) => {
+      fail = path;
+      renderDashboard();
+      expect((await screen.findByRole('alert')).textContent).toContain(
+        'Could not load the month.',
+      );
+      expect(screen.queryByText('Balance')).toBeNull();
+      fail = null;
+      click('Retry');
+      expect(await loaded()).toBeTruthy();
+    },
+  );
+
+  it('names every expense group with its share', async () => {
     renderDashboard();
-    expect((await screen.findByRole('alert')).textContent).toContain(
-      'Could not load the month.',
-    );
-    expect(screen.queryByText('Balance')).toBeNull();
-    fail = false;
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    expect(await screen.findByText('€999.70')).toBeTruthy();
+    await loaded();
+    expect(screen.getByRole('button', { name: 'Home: €40, 99%' })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Food: €0.30, <1%' }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Fun: no expenses' }),
+    ).toBeTruthy();
   });
 
-  it('opens the dialog of the pressed type', async () => {
-    HTMLDialogElement.prototype.showModal = function () {
-      this.open = true;
-    };
+  it('opens a group by days and returns', async () => {
     renderDashboard();
-    fireEvent.click(await screen.findByRole('button', { name: '+ Income' }));
+    await loaded();
+    click(/^Food: /);
+    const panel = screen.getByRole('region', { name: 'Food' });
+    expect(within(panel).getByText('−€0.30')).toBeTruthy();
+    expect(
+      within(panel)
+        .getAllByRole('heading', { level: 3 })
+        .map((h) => h.textContent),
+    ).toEqual(['Sunday, January 4', 'Friday, January 2']);
+    expect(screen.queryByRole('region', { name: 'Expenses' })).toBeNull();
+    click('All categories');
+    expect(screen.getByRole('region', { name: 'Expenses' })).toBeTruthy();
+    click(/^Food: /);
+    click(/^Food: /);
+    expect(screen.queryByRole('region', { name: 'Food' })).toBeNull();
+  });
+
+  it('keeps the group open in another month', async () => {
+    renderDashboard();
+    await loaded();
+    click(/^Food: /);
+    click('Previous month');
+    expect(
+      await screen.findByText('No transactions in this category this month.'),
+    ).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Food' })).toBeTruthy();
+  });
+
+  it('adds an expense into the open group', async () => {
+    renderDashboard();
+    await loaded();
+    click(/^Home: /);
+    click('Add an expense to this category');
+    const dialog = screen.getByRole('dialog');
+    expect(
+      within(dialog)
+        .getByRole('button', { name: 'Home' })
+        .getAttribute('aria-pressed'),
+    ).toBe('true');
+  });
+
+  it('opens the dialog of the pressed dock button', async () => {
+    renderDashboard();
+    await loaded();
+    click(/^Home: /);
+    click('Add expense');
+    expect(
+      within(screen.getByRole('dialog'))
+        .getByRole('button', { name: 'Home' })
+        .getAttribute('aria-pressed'),
+    ).toBe('true');
+  });
+
+  it('opens a new income from the dock', async () => {
+    renderDashboard();
+    await loaded();
+    click('Add income');
     expect(screen.getByRole('heading', { name: 'New income' })).toBeTruthy();
+  });
+
+  it('opens the category form for the open group', async () => {
+    renderDashboard();
+    await loaded();
+    click(/^Food: /);
+    click('Edit category');
+    await waitFor(() => expect(screen.getByDisplayValue('Food')).toBeTruthy());
   });
 });
