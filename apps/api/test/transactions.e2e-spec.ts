@@ -278,4 +278,128 @@ describe('transactions (e2e)', () => {
       await get('').expect(400);
     });
   });
+
+  describe('boundaries and access', () => {
+    const uuid = '11111111-1111-4111-8111-111111111111';
+
+    async function setup() {
+      const cookie = await register('a@b.co');
+      const categoryId = await category(cookie, 'EXPENSE', 'Еда');
+      const body = { amount: '10.00', categoryId, date: '2026-01-10' };
+      return { cookie, categoryId, body };
+    }
+
+    it.each([
+      ['get', '/summary?month=1&year=2026'],
+      ['get', `/${uuid}`],
+      ['post', ''],
+      ['patch', `/${uuid}`],
+      ['delete', `/${uuid}`],
+    ] as const)('requires a session: %s %s', async (method, path) => {
+      await request(http)[method](`/api/transactions${path}`).expect(401);
+    });
+
+    it.each([
+      [{ amount: '0.01' }, { amount: '0.01' }],
+      [{ amount: '999999999.99' }, { amount: '999999999.99' }],
+      [{ amount: 12.5 }, { amount: '12.50' }],
+      [{ note: 'x'.repeat(255) }, { note: 'x'.repeat(255) }],
+    ])('accepts %j', async (over, expected) => {
+      const { cookie, body } = await setup();
+      const res = await create(cookie, { ...body, ...over }).expect(201);
+      expect(res.body).toMatchObject(expected);
+    });
+
+    it.each(['amount', 'categoryId', 'date'])(
+      'rejects a body without %s',
+      async (field) => {
+        const { cookie, body } = await setup();
+        await create(cookie, { ...body, [field]: undefined }).expect(400);
+      },
+    );
+
+    it.each([
+      { amount: '0' },
+      { categoryId: 'nope' },
+      { date: '2026-02-30' },
+      { note: 'x'.repeat(256) },
+      // Optional in a PATCH does not mean nullable.
+      { amount: null },
+      { categoryId: null },
+    ])('rejects invalid update %j with 400', async (patch) => {
+      const { cookie, body } = await setup();
+      const created = await create(cookie, body).expect(201);
+      await request(http)
+        .patch(`/api/transactions/${created.body.id}`)
+        .set('Cookie', cookie)
+        .send(patch)
+        .expect(400);
+    });
+
+    it.each([
+      'type=OTHER',
+      'type=EXPENSE&categoryId=nope',
+      'type=EXPENSE&dateFrom=2026-02-30',
+      'type=EXPENSE&dateTo=01.01.2026',
+    ])('rejects list query %s with 400', async (query) => {
+      const cookie = await register('a@b.co');
+      await request(http)
+        .get(`/api/transactions?${query}`)
+        .set('Cookie', cookie)
+        .expect(400);
+    });
+
+    it('includes both ends of a date range', async () => {
+      const { cookie, body } = await setup();
+      for (const date of ['2026-01-09', '2026-01-10', '2026-01-12']) {
+        await create(cookie, { ...body, date }).expect(201);
+      }
+      await create(cookie, { ...body, date: '2026-01-13' }).expect(201);
+      const res = await request(http)
+        .get(
+          '/api/transactions?type=EXPENSE&dateFrom=2026-01-10&dateTo=2026-01-12',
+        )
+        .set('Cookie', cookie)
+        .expect(200);
+      expect(res.body.data.map((t: { date: string }) => t.date)).toEqual([
+        '2026-01-12',
+        '2026-01-10',
+      ]);
+    });
+
+    it.each([uuid, 'not-a-uuid'])(
+      'answers 404 when deleting %s',
+      async (id) => {
+        const cookie = await register('a@b.co');
+        await request(http)
+          .delete(`/api/transactions/${id}`)
+          .set('Cookie', cookie)
+          .expect(404);
+      },
+    );
+
+    it('keeps other users out of the summary', async () => {
+      const { cookie, body } = await setup();
+      await create(cookie, body).expect(201);
+      const other = await register('c@d.co');
+      const res = await request(http)
+        .get('/api/transactions/summary?month=1&year=2026')
+        .set('Cookie', other)
+        .expect(200);
+      expect(res.body.expense).toEqual({ total: '0.00', byCategory: [] });
+    });
+
+    it.each([
+      'month=0&year=2026',
+      'month=1.5&year=2026',
+      'month=1&year=1969',
+      'month=1&year=10000',
+    ])('rejects summary query %s with 400', async (query) => {
+      const cookie = await register('a@b.co');
+      await request(http)
+        .get(`/api/transactions/summary?${query}`)
+        .set('Cookie', cookie)
+        .expect(400);
+    });
+  });
 });
