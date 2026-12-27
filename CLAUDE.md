@@ -29,7 +29,7 @@ Run from the repo root.
 - `npm run build` — all workspaces.
 - `npm run format` / `npm run format:check` — Prettier across the repo (single quotes, trailing commas).
 
-Git hooks: husky `pre-commit` runs lint-staged (Prettier on staged files; ESLint --fix on `apps/web` TS/TSX).
+Git hooks: husky `pre-commit` runs lint-staged (Prettier on staged files; ESLint --fix on `apps/web` TS/TSX), then `npm test` (unit tests of both apps; e2e is run manually).
 
 ## Commits
 
