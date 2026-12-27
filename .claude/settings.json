@@ -73,6 +73,18 @@
           }
         ]
       }
+    ],
+    "Notification": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/notification.sh",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   },
   "permissions": {
