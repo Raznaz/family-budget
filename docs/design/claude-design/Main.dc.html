@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Обзор</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&amp;family=Nunito+Sans:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.fb{--page:#f1f7f1;--soft:#dcefe0;--line:#d5e5d8;--brand:#1f7a4d;--brandh:#1a6a43;--accent:#14432f;--income:#1f7a4d;--expense:#a8432f;--red:#a8432f;--redh:#8f3726;--ink:#163528;--muted:#4c6357;--surface:#fcfefc;--track:#e3efe5;--nav:#c4decc;--side:#14432f;--lift:0%;color-scheme:light}
+.fb[data-theme=dark]{--page:#0e1a13;--soft:#1b2d22;--line:#2b4134;--brand:#237a50;--brandh:#2b8f5f;--accent:#9fd9b8;--income:#4cc38a;--expense:#ec8a74;--red:#a8432f;--redh:#bd4f39;--ink:#e4f0e7;--muted:#9db5a6;--surface:#15241b;--track:#263a2e;--nav:#a9c9b4;--side:#0a1d14;--lift:22%;color-scheme:dark}
+.fb button,.fb input{font:inherit;color:inherit}
+.fb button{cursor:pointer;border:0;background:none;padding:0}
+.fb :focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.fb .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.fb .hov:hover{background:var(--soft)}
+.fb .navl{color:var(--nav);text-decoration:none}.fb .navl:hover{background:rgba(255,255,255,.1)}
+.fb .bred:hover{background:var(--redh)!important}.fb .bgreen:hover{background:var(--brandh)!important}
+.fb .ico{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;width:112px;transform:translate(-50%,-32px);transition:opacity .15s}
+.fb .ico.up{flex-direction:column-reverse;transform:translate(-50%,calc(-100% + 32px))}
+.fb .ico .bd{width:64px;height:64px}.fb .ico:hover .bd{box-shadow:0 0 0 5px var(--soft)}
+.fb .ico.on .bd{box-shadow:0 0 0 4px var(--surface),0 0 0 7px var(--ink)}
+.fb .ico.dim .bd{opacity:.4}.fb .ico.dim:hover .bd{opacity:1}.fb .ico.on{gap:10px}
+.fb .phone{display:none}
+@container (max-width:1000px){.fb .cols{grid-template-columns:minmax(0,1fr)!important}.fb .side{display:none!important}.fb .detail{order:-1}.fb .phone{display:flex}}
+@container (max-width:560px){.fb .ico{width:72px;transform:translate(-50%,-24px)}.fb .ico.up{transform:translate(-50%,calc(-100% + 24px))}.fb .ico .bd{width:48px;height:48px}.fb .ico .nm,.fb .wide{display:none!important}.fb .main{padding:16px 12px 0!important}.fb .ringcard{padding:8px!important}.fb .ctr b{font-size:17px!important}.fb .ctr span{font-size:13px!important}.fb .dock{padding:10px!important;gap:8px!important}.fb .dock button{width:64px;padding:0!important}}
+@media (prefers-reduced-motion:reduce){.fb *{transition:none!important}}
+</style>
+</helmet>
+<div class="fb" data-theme="{{theme}}" style="position: relative; min-height: 100vh; background: var(--page); color: var(--ink); font-family: 'Nunito Sans', system-ui, sans-serif; font-size: 16px; line-height: 1.4">
+<div style="container-type: inline-size">
+  <header style="height: 56px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--line)">
+    <p style="margin: 0; font-family: Nunito, sans-serif; font-weight: 800; font-size: 18px; color: var(--accent)">Семейный бюджет</p>
+    <div style="display: flex; align-items: center; gap: 8px">
+      <button type="button" class="hov" onClick="{{toggleTheme}}" aria-label="{{themeLabel}}" title="{{themeLabel}}" style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center">
+        <sc-if value="{{isDark}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg></sc-if>
+        <sc-if value="{{isLight}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg></sc-if>
+      </button>
+      <button type="button" class="hov" aria-label="Профиль" title="Профиль" style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"></path></svg></button>
+    </div>
+  </header>
+  <div style="display: flex">
+    <aside class="side" style="flex: none; width: 224px; min-height: calc(100vh - 56px); box-sizing: border-box; background: var(--side); padding: 12px">
+      <nav aria-label="Разделы" style="display: flex; flex-direction: column; gap: 6px; font-weight: 700">
+        <a href="Main.dc.html" aria-current="page" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; background: var(--brand); color: #fff; text-decoration: none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M4 3h5a1 1 0 0 1 1 1v7a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-7a1 1 0 0 1 1 -1zM15 3h5a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1zM15 12h5a1 1 0 0 1 1 1v7a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-7a1 1 0 0 1 1 -1zM4 16h5a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1z"></path></svg>Обзор</a>
+        <a class="navl" href="#transactions" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"></path></svg>Операции</a>
+        <a class="navl" href="#categories" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1zM2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193M10 6.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0"></path></svg>Группы</a>
+        <a class="navl" href="#stats" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1zM21.21 15.89A10 10 0 1 1 8 2.83"></path></svg>Статистика</a>
+      </nav>
+    </aside>
+    <main class="main" style="flex: 1; min-width: 0; padding: 16px 28px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; align-items: center; gap: 4px">
+        <button type="button" class="hov" onClick="{{prevMonth}}" aria-label="Предыдущий месяц" style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M15 18l-6-6 6-6"></path></svg></button>
+        <h1 style="margin: 0; min-width: 190px; text-align: center; font-family: Nunito, sans-serif; font-weight: 800; font-size: 24px">{{monthName}}</h1>
+        <button type="button" class="hov" onClick="{{nextMonth}}" aria-label="Следующий месяц" style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M9 18l6-6-6-6"></path></svg></button>
+      </div>
+      <div class="cols" style="display: grid; grid-template-columns: minmax(0, 13fr) minmax(0, 11fr); gap: 16px; align-items: stretch; flex: 1">
+        <section class="ringcard" aria-label="Расходы по группам" style="background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 14px; display: flex; align-items: center; justify-content: center">
+          <div style="position: relative; width: 100%; max-width: 590px; aspect-ratio: 1">
+            <svg viewBox="0 0 600 600" role="img" aria-label="Доли расходов по группам" style="position: absolute; inset: 0; width: 100%; height: 100%">
+              <circle cx="300" cy="300" r="106" fill="none" stroke="var(--track)" stroke-width="48"></circle>
+              <sc-for list="{{slices}}" as="s" hint-placeholder-count="6">
+                <path d="{{s.line}}" fill="none" stroke="{{s.color}}" stroke-width="2" opacity="{{s.op}}"></path>
+                <path d="{{s.arc}}" onClick="{{s.open}}" fill="{{s.color}}" stroke="var(--surface)" stroke-width="3" opacity="{{s.op}}" style="cursor: pointer"></path>
+              </sc-for>
+            </svg>
+            <div class="ctr" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 26%; text-align: center; line-height: 1.25; pointer-events: none">
+              <sc-if value="{{noSel}}" hint-placeholder-val="{{ true }}">
+                <b class="num" style="display: block; font-family: Nunito, sans-serif; font-weight: 800; font-size: 23px; color: var(--income)">{{income}}</b>
+                <b class="num" style="display: block; font-family: Nunito, sans-serif; font-weight: 800; font-size: 23px; color: var(--expense)">{{expense}}</b>
+              </sc-if>
+              <sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}">
+                <span style="display: block; font-size: 15px; color: var(--muted)">{{sel.name}}</span>
+                <b class="num" style="display: block; font-family: Nunito, sans-serif; font-weight: 800; font-size: 23px">{{sel.pct}}</b>
+              </sc-if>
+            </div>
+            <sc-for list="{{icons}}" as="c" hint-placeholder-count="8">
+              <button type="button" class="ico {{c.cls}}" onClick="{{c.open}}" aria-label="{{c.aria}}" aria-pressed="{{c.on}}" style="left: {{c.x}}; top: {{c.y}}">
+                <span class="bd" style="box-sizing: border-box; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: {{c.bg}}; color: {{c.fg}}; border: {{c.border}}">
+                  <svg aria-hidden="true" width="46%" height="46%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{c.icon}}"></path></svg>
+                </span>
+                <span style="line-height: 1.25; text-align: center; font-size: 14px"><span class="nm" style="display: block; font-weight: 600">{{c.name}}</span><span class="num" style="color: var(--muted)">{{c.pct}}</span></span>
+              </button>
+            </sc-for>
+          </div>
+        </section>
+
+        <section class="{{panelCls}}" aria-live="polite" style="background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 16px; min-width: 0">
+          <sc-if value="{{noSel}}" hint-placeholder-val="{{ true }}">
+            <sc-for list="{{sections}}" as="g" hint-placeholder-count="2">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 4px 8px 6px">
+                <h2 style="margin: 0; font-family: Nunito, sans-serif; font-weight: 800; font-size: 18px">{{g.title}}</h2>
+                <span class="num" style="font-weight: 700; color: {{g.color}}">{{g.total}}</span>
+              </div>
+              <div style="margin-bottom: 14px">
+              <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="6">
+                <div style="border-top: 1px solid var(--line)">
+                  <button type="button" class="hov" onClick="{{r.toggle}}" aria-expanded="{{r.open}}" style="width: 100%; min-height: 50px; display: flex; align-items: center; gap: 12px; padding: 5px 8px; box-sizing: border-box; text-align: left; border-radius: 10px">
+                    <span style="flex: none; width: 36px; height: 36px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: {{r.color}}; color: #fff"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{r.icon}}"></path></svg></span>
+                    <span style="flex: 1; min-width: 0; font-weight: 600">{{r.name}}</span>
+                    <span class="num" style="font-weight: 700; color: {{g.color}}">{{r.total}}</span>
+                    <span style="display: flex; color: var(--muted); transform: {{r.turn}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M6 9l6 6 6-6"></path></svg></span>
+                  </button>
+                  <sc-if value="{{r.open}}" hint-placeholder-val="{{ false }}">
+                    <ul style="list-style: none; margin: 0; padding: 0 38px 8px 56px">
+                      <sc-for list="{{r.ops}}" as="o" hint-placeholder-count="2">
+                        <li style="display: flex; gap: 12px; padding: 5px 0; font-size: 15px"><span style="flex: 1; min-width: 0">{{o.note}}</span><span style="color: var(--muted)">{{o.day}}</span><span class="num" style="min-width: 88px; text-align: right">{{o.sum}}</span></li>
+                      </sc-for>
+                    </ul>
+                  </sc-if>
+                </div>
+              </sc-for>
+              </div>
+            </sc-for>
+            <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+              <p style="margin: 0; padding: 48px 16px; text-align: center; color: var(--muted)">За этот месяц операций пока нет. Добавьте первую кнопками внизу.</p>
+            </sc-if>
+          </sc-if>
+
+          <sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}">
+            <button type="button" class="hov" onClick="{{closeSel}}" style="min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 8px; border-radius: 12px; font-weight: 700; color: var(--accent)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 19l-7-7 7-7M19 12H5"></path></svg>Все группы</button>
+            <div style="display: flex; align-items: center; gap: 16px; padding: 12px 8px 20px">
+              <span style="flex: none; width: 64px; height: 64px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: {{sel.color}}; color: #fff"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{sel.icon}}"></path></svg></span>
+              <div style="flex: 1; min-width: 0">
+                <h2 style="margin: 0; font-family: Nunito, sans-serif; font-weight: 800; font-size: 22px; line-height: 1.2">{{sel.name}}</h2>
+                <p class="num" style="margin: 2px 0 0; font-family: Nunito, sans-serif; font-weight: 800; font-size: 28px; line-height: 1.2; color: var(--expense)">{{sel.total}}</p>
+              </div>
+              <button type="button" class="hov" aria-label="Изменить группу" title="Изменить группу" style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--muted)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497zM15 5l4 4"></path></svg></button>
+            </div>
+            <sc-for list="{{sel.days}}" as="d" hint-placeholder-count="3">
+              <h3 style="margin: 0; padding: 10px 8px 4px; font-size: 14px; font-weight: 600; color: var(--muted)">{{d.label}}</h3>
+              <sc-for list="{{d.ops}}" as="o" hint-placeholder-count="1">
+                <div style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 8px; border-bottom: 1px solid var(--line)"><span style="flex: 1; min-width: 0; font-weight: 600">{{o.note}}</span><span class="num" style="font-weight: 700; color: var(--expense)">{{o.sum}}</span></div>
+              </sc-for>
+            </sc-for>
+            <sc-if value="{{sel.none}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 32px 8px; text-align: center; color: var(--muted)">В этой группе за месяц ещё нет операций.</p></sc-if>
+            <button type="button" class="hov" onClick="{{addExpense}}" style="margin: 20px 8px 4px; min-height: 48px; padding: 0 20px; border-radius: 12px; border: 1px solid var(--line); display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--accent)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M5 12h14M12 5v14"></path></svg>Записать расход в эту группу</button>
+          </sc-if>
+        </section>
+      </div>
+
+      <div style="position: sticky; bottom: 0; padding-bottom: 16px; background: var(--page)">
+        <div class="dock" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px; background: var(--soft); border-radius: 24px">
+          <button type="button" class="bred" onClick="{{addExpense}}" aria-label="Добавить расход" style="min-width: 64px; height: 72px; padding: 0 40px; border-radius: 16px; background: var(--red); color: #fff; display: flex; align-items: center; justify-content: center; gap: 12px; font-family: Nunito, sans-serif; font-weight: 800; font-size: 22px"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M5 12h14"></path></svg><span class="wide">Расход</span></button>
+          <div style="text-align: center; line-height: 1.2"><span style="display: block; color: var(--muted)">Остаток</span><span class="num" style="font-family: Nunito, sans-serif; font-weight: 800; font-size: 30px">{{balance}}</span></div>
+          <button type="button" class="bgreen" onClick="{{addIncome}}" aria-label="Добавить доход" style="min-width: 64px; height: 72px; padding: 0 40px; border-radius: 16px; background: var(--brand); color: #fff; display: flex; align-items: center; justify-content: center; gap: 12px; font-family: Nunito, sans-serif; font-weight: 800; font-size: 22px"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M5 12h14M12 5v14"></path></svg><span class="wide">Доход</span></button>
+        </div>
+        <nav class="phone" aria-label="Разделы" style="justify-content: space-around; padding-top: 10px; font-size: 12px; font-weight: 700">
+          <a href="Main.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 64px; min-height: 44px; color: var(--accent); text-decoration: none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M4 3h5a1 1 0 0 1 1 1v7a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-7a1 1 0 0 1 1 -1zM15 3h5a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1zM15 12h5a1 1 0 0 1 1 1v7a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-7a1 1 0 0 1 1 -1zM4 16h5a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1z"></path></svg>Обзор</a>
+          <a href="#transactions" style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 64px; min-height: 44px; color: var(--muted); text-decoration: none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"></path></svg>Операции</a>
+          <a href="#categories" style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 64px; min-height: 44px; color: var(--muted); text-decoration: none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1zM2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193M10 6.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0"></path></svg>Группы</a>
+          <a href="#stats" style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 64px; min-height: 44px; color: var(--muted); text-decoration: none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1zM21.21 15.89A10 10 0 1 1 8 2.83"></path></svg>Статистика</a>
+        </nav>
+      </div>
+    </main>
+  </div>
+</div>
+
+<sc-if value="{{dlg}}" hint-placeholder-val="{{ false }}">
+  <div style="position: absolute; inset: 0; z-index: 5; background: rgba(6, 20, 13, .55); display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box">
+    <form role="dialog" aria-modal="true" aria-label="{{dlgTitle}}" onSubmit="{{save}}" onKeyDown="{{dlgKey}}" style="position: sticky; top: 16px; bottom: 16px; width: 100%; max-width: 600px; box-sizing: border-box; background: var(--surface); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <h2 style="margin: 0; font-family: Nunito, sans-serif; font-weight: 800; font-size: 24px">{{dlgTitle}}</h2>
+        <button type="button" class="hov" onClick="{{closeDlg}}" aria-label="Закрыть" style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+      </div>
+      <label style="display: flex; flex-direction: column; gap: 6px; color: var(--muted)">Сумма, ₴
+        <input value="{{amount}}" onInput="{{setAmount}}" inputmode="decimal" autocomplete="off" placeholder="0" style="box-sizing: border-box; width: 100%; height: 76px; padding: 0 20px; border-radius: 16px; border: 2px solid var(--line); background: var(--page); font-family: Nunito, sans-serif; font-weight: 800; font-size: 38px; color: {{dlgColor}}">
+      </label>
+      <fieldset style="margin: 0; padding: 0; border: 0; min-width: 0">
+        <legend style="padding: 0; margin-bottom: 8px; color: var(--muted)">Группа</legend>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px">
+          <sc-for list="{{picks}}" as="p" hint-placeholder-count="8">
+            <button type="button" class="hov" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border-radius: 16px; border: 2px solid {{p.border}}; background: {{p.bg}}; font-size: 14px; font-weight: 600">
+              <span style="width: 44px; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: {{p.color}}; color: #fff"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{p.icon}}"></path></svg></span>{{p.label}}
+            </button>
+          </sc-for>
+        </div>
+      </fieldset>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px">
+        <label style="flex: 1 1 170px; display: flex; flex-direction: column; gap: 6px; color: var(--muted)">Дата
+          <input type="date" value="{{date}}" onInput="{{setDate}}" style="box-sizing: border-box; width: 100%; height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--page); color: var(--ink)"></label>
+        <label style="flex: 2 1 240px; display: flex; flex-direction: column; gap: 6px; color: var(--muted)">Комментарий (не обязательно)
+          <input value="{{note}}" onInput="{{setNote}}" autocomplete="off" style="box-sizing: border-box; width: 100%; height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--page); color: var(--ink)"></label>
+      </div>
+      <sc-if value="{{err}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-weight: 600; color: var(--expense)">{{err}}</p></sc-if>
+      <button type="submit" style="height: 60px; border-radius: 16px; background: {{dlgBtn}}; color: #fff; font-family: Nunito, sans-serif; font-weight: 800; font-size: 19px">Сохранить</button>
+    </form>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light","tsType":"string"},"start":{"editor":null,"tsType":"string"},"dialog":{"editor":null,"tsType":"string"},"$preview":{"width":1440,"height":900}}'>
+const CATS = [
+  { id: 'other', name: 'Другое', type: 'EXPENSE', color: '#5a6b7a', icon: 'M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0' },
+  { id: 'clothes', name: 'Одежда', type: 'EXPENSE', color: '#7a4fb0', icon: 'M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23' },
+  { id: 'food', name: 'Продукты', type: 'EXPENSE', color: '#1f7a4d', icon: 'M2.05 2.05l1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25M16 20a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M6 20a2 2 0 1 0 4 0a2 2 0 1 0 -4 0' },
+  { id: 'home', name: 'Дом', type: 'EXPENSE', color: '#3a8a8a', icon: 'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' },
+  { id: 'utilities', name: 'Коммуналка', type: 'EXPENSE', color: '#b86a1d', icon: 'M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4' },
+  { id: 'transport', name: 'Транспорт', type: 'EXPENSE', color: '#2f6f9f', icon: 'M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2s-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3M5 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M9 18h5M14 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0' },
+  { id: 'cafe', name: 'Кафе и отдых', type: 'EXPENSE', color: '#b0436a', icon: 'M10 2v2M14 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1M6 2v2' },
+  { id: 'health', name: 'Здоровье', type: 'EXPENSE', color: '#a8432f', icon: 'M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27' },
+  { id: 'salary', name: 'Зарплата', type: 'INCOME', color: '#1f7a4d', icon: 'M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2zM10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M6 12h.01M18 12h.01' },
+  { id: 'side', name: 'Подработка', type: 'INCOME', color: '#4f46a5', icon: 'M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z' },
+];
+const OPS = [
+  ['food', 850, 10, 'АТБ'], ['transport', 220, 10, 'Такси'], ['cafe', 640, 9, 'Пицца'], ['health', 380, 9, 'Аптека'],
+  ['utilities', 1300, 8, 'Электричество'], ['food', 720, 8, 'Рынок'], ['salary', 45000, 5, 'Зарплата'],
+  ['utilities', 2900, 3, 'Отопление'], ['food', 7830, 2, 'Супермаркет'], ['transport', 2180, 2, 'Бензин'],
+  ['cafe', 1160, 1, 'Кино'], ['health', 820, 1, 'Врач'], ['other', 1000, 1, 'Подарок'], ['side', 17000, 1, 'Проект'],
+].map(([cat, sum, d, note]) => ({ cat, sum, note, date: '2026-12-' + String(d).padStart(2, '0') }));
+const money = (n) => n.toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + '\u00a0₴';
+const signed = (n, type) => (n === 0 ? '' : type === 'INCOME' ? '+' : '−') + money(n);
+const day = (iso, long) => new Date(iso + 'T12:00:00').toLocaleDateString('ru-RU', long ? { day: 'numeric', month: 'long', weekday: 'long' } : { day: 'numeric', month: 'short' });
+const pt = (r, a) => [300 + r * Math.sin(a), 300 - r * Math.cos(a)];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { ops: OPS, month: '2026-12', open: { transport: true }, amount: '', note: '', date: '2026-12-10' };
+  }
+  renderVals() {
+    const S = this.state, P = this.props;
+    const theme = S.theme ?? P.theme ?? 'light';
+    const selId = S.sel === undefined ? P.start || null : S.sel;
+    const dlg = S.dlg === undefined ? P.dialog || null : S.dlg;
+    const tint = (c) => (theme === 'dark' ? `color-mix(in oklab, ${c}, white 12%)` : c);
+    const ops = S.ops.filter((o) => o.date.startsWith(S.month)).sort((a, b) => (a.date < b.date ? 1 : -1));
+    const cats = CATS.map((c) => {
+      const own = ops.filter((o) => o.cat === c.id);
+      return { ...c, own, sum: own.reduce((s, o) => s + o.sum, 0) };
+    });
+    const total = (t) => cats.filter((c) => c.type === t).reduce((s, c) => s + c.sum, 0);
+    const income = total('INCOME'), expense = total('EXPENSE');
+    const exp = cats.filter((c) => c.type === 'EXPENSE');
+    const pct = (c) => { const p = (c.sum / expense) * 100; return p > 0 && p < 1 ? '<1%' : Math.round(p) + '%'; };
+    const open = (id) => () => this.setState({ sel: selId === id ? null : id });
+
+    // Icons sit on fixed slots; the ring is turned so its slices face them.
+    const step = (Math.PI * 2) / exp.length;
+    let acc = 0;
+    const spans = exp.map((c, i) => { const w = expense ? (c.sum / expense) * Math.PI * 2 : 0; const m = { c, i, from: acc, w }; acc += w; return m; }).filter((m) => m.w > 0);
+    const diffs = spans.map((m) => { const d = m.from + m.w / 2 - m.i * step; return Math.atan2(Math.sin(d), Math.cos(d)); });
+    const turn = diffs.length ? -(Math.min(...diffs) + Math.max(...diffs)) / 2 : 0;
+    const slices = spans.map(({ c, i, from, w }) => {
+      const a = from + turn, b = a + Math.min(w, Math.PI * 2 - 0.001), mid = (a + b) / 2, big = b - a > Math.PI ? 1 : 0;
+      const p = [pt(130, a), pt(130, b), pt(82, b), pt(82, a), pt(132, mid), pt(148, mid), pt(212, i * step)].map((q) => q.map((n) => n.toFixed(1)).join(' '));
+      return {
+        color: tint(c.color), op: selId && selId !== c.id ? 0.25 : 1, open: open(c.id),
+        arc: `M${p[0]}A130 130 0 ${big} 1 ${p[1]}L${p[2]}A82 82 0 ${big} 0 ${p[3]}Z`,
+        line: `M${p[4]}L${p[5]}L${p[6]}`,
+      };
+    });
+    const icons = exp.map((c, i) => {
+      const [x, y] = pt(212, i * step), used = c.sum > 0, on = selId === c.id;
+      return {
+        name: c.name, icon: c.icon, pct: used ? pct(c) : '', on, open: open(c.id),
+        aria: `${c.name}: ${used ? money(c.sum) + ', ' + pct(c) : 'нет расходов'}`,
+        cls: (y < 299 ? 'up ' : '') + (on ? 'on' : selId ? 'dim' : ''),
+        x: (x / 6).toFixed(2) + '%', y: (y / 6).toFixed(2) + '%',
+        bg: used ? c.color : 'var(--surface)', fg: used ? '#fff' : tint(c.color), border: used ? '0' : `2px solid ${tint(c.color)}`,
+      };
+    });
+    const rowsOf = (t) => cats.filter((c) => c.type === t && c.sum > 0).sort((a, b) => b.sum - a.sum).map((c) => ({
+      name: c.name, icon: c.icon, color: c.color, total: signed(c.sum, t), open: !!S.open[c.id],
+      turn: S.open[c.id] ? 'rotate(180deg)' : 'none',
+      toggle: () => this.setState({ open: { ...S.open, [c.id]: !S.open[c.id] } }),
+      ops: c.own.map((o) => ({ note: o.note || c.name, day: day(o.date), sum: signed(o.sum, t) })),
+    }));
+    const sections = [
+      { title: 'Расходы', total: signed(expense, 'EXPENSE'), color: 'var(--expense)', rows: rowsOf('EXPENSE') },
+      { title: 'Доходы', total: signed(income, 'INCOME'), color: 'var(--income)', rows: rowsOf('INCOME') },
+    ].filter((g) => g.rows.length);
+    const sc = cats.find((c) => c.id === selId);
+    const days = sc ? [...new Set(sc.own.map((o) => o.date))].map((d) => ({ label: day(d, true), ops: sc.own.filter((o) => o.date === d).map((o) => ({ note: o.note || sc.name, sum: signed(o.sum, sc.type) })) })) : [];
+    const sel = sc ? { name: sc.name, icon: sc.icon, color: sc.color, total: signed(sc.sum, sc.type), pct: sc.sum ? pct(sc) : '0%', days, none: !days.length } : {};
+
+    const isExp = dlg === 'EXPENSE';
+    const pickId = S.pick || (isExp ? selId || 'food' : 'salary');
+    const show = (type) => () => this.setState({ dlg: type, pick: null, amount: '', note: '', err: '' });
+    const closeDlg = () => this.setState({ dlg: null, pick: null, err: '' });
+    const shift = (k) => () => { const [y, m] = S.month.split('-').map(Number); const d = new Date(y, m - 1 + k, 1); this.setState({ month: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') }); };
+    const [y, m] = S.month.split('-').map(Number);
+    const mn = new Date(y, m - 1, 1).toLocaleDateString('ru-RU', { month: 'long' });
+    return {
+      theme, isDark: theme === 'dark', isLight: theme !== 'dark', themeLabel: theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему',
+      toggleTheme: () => this.setState({ theme: theme === 'dark' ? 'light' : 'dark' }),
+      monthName: mn[0].toUpperCase() + mn.slice(1) + ' ' + y, prevMonth: shift(-1), nextMonth: shift(1),
+      slices, icons, sections, sel, panelCls: sc ? 'detail' : 'list', hasSel: !!sc, noSel: !sc, empty: !ops.length,
+      income: signed(income, 'INCOME'), expense: signed(expense, 'EXPENSE'), balance: (income < expense ? '−' : '') + money(Math.abs(income - expense)),
+      closeSel: () => this.setState({ sel: null }), addExpense: show('EXPENSE'), addIncome: show('INCOME'),
+      dlg: !!dlg, dlgTitle: isExp ? 'Новый расход' : 'Новый доход', dlgColor: isExp ? 'var(--expense)' : 'var(--income)', dlgBtn: isExp ? 'var(--red)' : 'var(--brand)',
+      closeDlg, dlgKey: (e) => { if (e.key === 'Escape') closeDlg(); },
+      amount: S.amount, note: S.note, date: S.date, err: S.err || '',
+      setAmount: (e) => this.setState({ amount: e.target.value, err: '' }), setNote: (e) => this.setState({ note: e.target.value }), setDate: (e) => this.setState({ date: e.target.value }),
+      picks: CATS.filter((c) => c.type === dlg).map((c) => ({ label: c.name, icon: c.icon, color: c.color, on: c.id === pickId, border: c.id === pickId ? 'var(--ink)' : 'transparent', bg: c.id === pickId ? 'var(--soft)' : 'transparent', pick: () => this.setState({ pick: c.id }) })),
+      save: (e) => {
+        e.preventDefault();
+        const sum = Number(String(S.amount).replace(/\s/g, '').replace(',', '.'));
+        if (!(sum > 0)) return this.setState({ err: 'Введите сумму больше нуля.' });
+        if (!S.date) return this.setState({ err: 'Выберите дату.' });
+        this.setState({ ops: [...S.ops, { cat: pickId, sum, note: S.note.trim(), date: S.date }], month: S.date.slice(0, 7), dlg: null, pick: null });
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

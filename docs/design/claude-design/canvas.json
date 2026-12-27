@@ -1,0 +1,88 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-27T15:30:27Z"
+ },
+ "title": "Семейный бюджет: дизайн web-версии",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Обзор, светлая тема",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Category.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Открытая группа «Продукты»",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Add.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Добавление расхода",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Dark.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Обзор, тёмная тема",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DarkCategory.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Открытая группа, тёмная тема",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DarkAdd.dc.html": {
+   "x": 3040,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Добавление дохода, тёмная тема",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Phone.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 390,
+   "h": 1310,
+   "title": "Обзор в узком окне",
+   "expand": "fill",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Category.dc.html",
+  "Add.dc.html",
+  "Dark.dc.html",
+  "DarkCategory.dc.html",
+  "DarkAdd.dc.html",
+  "Phone.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}
