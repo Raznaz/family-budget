@@ -33,7 +33,7 @@ A change in API behavior also needs an e2e test.
 
 ### Web (`apps/web`)
 
-If `apps/web/package.json` has no `test` script, ask before installing anything. After a yes, read `node_modules/next/dist/docs/app/guides/testing/vitest.md`, install Vitest and Testing Library in the `web` workspace, resolve the `@/*` alias, add the `test` script, and add the command to `apps/web/CLAUDE.md` in place of "There are no web tests yet." On a no, stop.
+If `apps/web/package.json` has no `test` script, ask before installing anything. After a yes, resolve `next` from the `web` workspace and read its `dist/docs/app/guides/testing/vitest.md` (the package may be hoisted to the repo root or nested in `apps/web/node_modules`), install Vitest and Testing Library in the `web` workspace, resolve the `@/*` alias, add the `test` script, and add the command to `apps/web/CLAUDE.md` in place of "There are no web tests yet." On a no, stop.
 
 Tests are `*.test.ts(x)` next to the file. Query by role and label, as a user would. Mock the network at `@/shared/api`; wrap query code in a fresh `QueryClientProvider` with retries off; give translated components the real messages through `NextIntlClientProvider`. Vitest cannot render async Server Components: say so instead of forcing it.
 
