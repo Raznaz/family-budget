@@ -349,6 +349,17 @@ describe('transactions (e2e)', () => {
         .expect(400);
     });
 
+    it('clears the note with null', async () => {
+      const { cookie, body } = await setup();
+      const created = await create(cookie, { ...body, note: 'x' }).expect(201);
+      const res = await request(http)
+        .patch(`/api/transactions/${created.body.id}`)
+        .set('Cookie', cookie)
+        .send({ note: null })
+        .expect(200);
+      expect(res.body.note).toBeNull();
+    });
+
     it.each([
       'type=OTHER',
       'type=EXPENSE&categoryId=nope',
