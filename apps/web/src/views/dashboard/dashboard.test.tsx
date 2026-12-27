@@ -74,6 +74,7 @@ const expenses = [
 const incomes = [tx('t5', salary, '1000.00', '2026-01-05')];
 
 let fail: string | null = null;
+let categories = [food, fun, home, salary];
 let summary: typeof january | typeof empty = january;
 
 function mockApi() {
@@ -82,7 +83,7 @@ function mockApi() {
     if (path === '/auth/me') return reply(user);
     if (fail && path.startsWith(fail))
       return Promise.reject(new ApiError(500, 'boom'));
-    if (path === '/categories') return reply([food, fun, home, salary]);
+    if (path === '/categories') return reply(categories);
     if (path === '/categories/options')
       return reply({ icons: ['tag'], colors: ['#5a6b7a'] });
     const query = new URLSearchParams(path.split('?')[1]);
@@ -121,6 +122,7 @@ describe('Dashboard', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 0, 5, 12));
     fail = null;
+    categories = [food, fun, home, salary];
     summary = january;
     mockApi();
     HTMLDialogElement.prototype.showModal = function () {
@@ -173,7 +175,8 @@ describe('Dashboard', () => {
     await loaded();
     click('Previous month');
     expect(await screen.findByText('No transactions this month')).toBeTruthy();
-    expect(screen.getByText('€0')).toBeTruthy();
+    // Balance, and income and expense in the centre of the ring.
+    expect(screen.getAllByText('€0')).toHaveLength(3);
     expect(screen.queryByRole('region', { name: 'Expenses' })).toBeNull();
   });
 
@@ -272,5 +275,64 @@ describe('Dashboard', () => {
     click(/^Food: /);
     click('Edit category');
     await waitFor(() => expect(screen.getByDisplayValue('Food')).toBeTruthy());
+  });
+
+  const centre = () => screen.getByTestId('ring-centre').textContent;
+  const slices = (container: HTMLElement) =>
+    container.querySelectorAll('[data-slice]');
+
+  it('draws a slice per spending group and the month in the centre', async () => {
+    const { container } = renderDashboard();
+    await loaded();
+    expect(slices(container)).toHaveLength(2);
+    expect(centre()).toBe('+€1,000−€40.30');
+  });
+
+  it('opens a group from its slice and names it in the centre', async () => {
+    const { container } = renderDashboard();
+    await loaded();
+    fireEvent.click(container.querySelector('[data-slice="c3"]')!);
+    expect(screen.getByRole('region', { name: 'Home' })).toBeTruthy();
+    expect(centre()).toBe('Home99%');
+  });
+
+  it('keeps only the track in a month without expenses', async () => {
+    const { container } = renderDashboard();
+    await loaded();
+    click('Previous month');
+    await screen.findByText('No transactions this month');
+    expect(slices(container)).toHaveLength(0);
+    expect(centre()).toBe('€0€0');
+  });
+
+  it('has no list of all groups with eight or fewer', async () => {
+    renderDashboard();
+    await loaded();
+    expect(
+      screen.queryByRole('button', { name: 'Show all categories' }),
+    ).toBeNull();
+  });
+
+  it('switches to all groups and back to the ring', async () => {
+    categories = [
+      food,
+      home,
+      salary,
+      ...Array.from({ length: 7 }, (_, i) => category(`x${i}`, `Extra ${i}`)),
+    ];
+    renderDashboard();
+    await loaded();
+    const hidden = () =>
+      screen.queryByRole('button', { name: 'Extra 6: no expenses' });
+    expect(hidden()).toBeNull();
+    click('Show all categories');
+    expect(screen.queryByTestId('ring-centre')).toBeNull();
+    click('Back to the ring');
+    expect(screen.getByTestId('ring-centre')).toBeTruthy();
+    click('Show all categories');
+    fireEvent.click(hidden()!);
+    expect(screen.getByTestId('ring-centre')).toBeTruthy();
+    expect(hidden()!.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('region', { name: 'Extra 6' })).toBeTruthy();
   });
 });

@@ -137,7 +137,9 @@
     "allGroups": "All categories",
     "editGroup": "Edit category",
     "groupEmpty": "No transactions in this category this month.",
-    "addToGroup": "Add an expense to this category"
+    "addToGroup": "Add an expense to this category",
+    "showAll": "Show all categories",
+    "backToRing": "Back to the ring"
   },
   "transactions": {
     "today": "Today",

@@ -19,8 +19,8 @@ import { useMe } from '@/entities/user';
 import { Card, MonthSwitcher, secondaryButton } from '@/shared/ui';
 import { currentMonth, formatMoney } from '@/shared/lib';
 import { ActionDock } from './action-dock';
-import { GroupIcons } from './group-icons';
 import { GroupList, type Section } from './group-list';
+import { GroupRing } from './group-ring';
 import { OpenGroup } from './open-group';
 
 export function Dashboard() {
@@ -186,10 +186,11 @@ function Month({
         aria-label={t('groups')}
         className="rounded-card border border-brand-200 bg-surface p-4"
       >
-        <GroupIcons
+        <GroupRing
           groups={categories.filter((c) => c.type === 'EXPENSE')}
           spent={spent}
           total={expense.total}
+          income={income.total}
           currency={currency}
           openId={open?.id}
           onToggle={onToggle}
