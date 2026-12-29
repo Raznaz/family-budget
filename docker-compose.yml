@@ -16,5 +16,21 @@ services:
       timeout: 5s
       retries: 10
 
+  dbhub:
+    image: bytebase/dbhub:latest
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:8080:8080'
+    command:
+      - '--transport'
+      - 'http'
+      - '--port'
+      - '8080'
+      - '--dsn'
+      - 'postgres://${POSTGRES_USER:-budget}:${POSTGRES_PASSWORD:-budget}@postgres:5432/${POSTGRES_DB:-family_budget}?sslmode=disable'
+
 volumes:
   postgres-data:
