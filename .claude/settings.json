@@ -1,6 +1,41 @@
 {
-  "enabledPlugins": {
-    "playwright@anthropic-plugin-directory": true
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:nextjs.org)",
+      "WebFetch(domain:*.nextjs.org)",
+      "WebFetch(domain:react.dev)",
+      "WebFetch(domain:*.react.dev)",
+      "WebFetch(domain:nestjs.com)",
+      "WebFetch(domain:*.nestjs.com)",
+      "WebFetch(domain:prisma.io)",
+      "WebFetch(domain:*.prisma.io)",
+      "WebFetch(domain:typescriptlang.org)",
+      "WebFetch(domain:*.typescriptlang.org)",
+      "WebFetch(domain:nodejs.org)",
+      "WebFetch(domain:*.nodejs.org)",
+      "WebFetch(domain:developer.mozilla.org)",
+      "WebFetch(domain:*.developer.mozilla.org)",
+      "WebFetch(domain:tailwindcss.com)",
+      "WebFetch(domain:*.tailwindcss.com)",
+      "WebFetch(domain:vitest.dev)",
+      "WebFetch(domain:*.vitest.dev)",
+      "WebFetch(domain:jestjs.io)",
+      "WebFetch(domain:*.jestjs.io)",
+      "WebFetch(domain:testing-library.com)",
+      "WebFetch(domain:*.testing-library.com)",
+      "WebFetch(domain:postgresql.org)",
+      "WebFetch(domain:*.postgresql.org)",
+      "WebFetch(domain:docs.npmjs.com)",
+      "WebFetch(domain:*.docs.npmjs.com)",
+      "WebFetch(domain:code.claude.com)",
+      "WebFetch(domain:*.code.claude.com)",
+      "WebFetch(domain:docs.claude.com)",
+      "WebFetch(domain:*.docs.claude.com)",
+      "WebFetch(domain:docs.github.com)",
+      "WebFetch(domain:*.docs.github.com)",
+      "WebFetch(domain:w3.org)",
+      "WebFetch(domain:*.w3.org)"
+    ]
   },
   "hooks": {
     "UserPromptSubmit": [
@@ -86,42 +121,8 @@
       }
     ]
   },
-  "permissions": {
-    "allow": [
-      "WebFetch(domain:nextjs.org)",
-      "WebFetch(domain:*.nextjs.org)",
-      "WebFetch(domain:react.dev)",
-      "WebFetch(domain:*.react.dev)",
-      "WebFetch(domain:nestjs.com)",
-      "WebFetch(domain:*.nestjs.com)",
-      "WebFetch(domain:prisma.io)",
-      "WebFetch(domain:*.prisma.io)",
-      "WebFetch(domain:typescriptlang.org)",
-      "WebFetch(domain:*.typescriptlang.org)",
-      "WebFetch(domain:nodejs.org)",
-      "WebFetch(domain:*.nodejs.org)",
-      "WebFetch(domain:developer.mozilla.org)",
-      "WebFetch(domain:*.developer.mozilla.org)",
-      "WebFetch(domain:tailwindcss.com)",
-      "WebFetch(domain:*.tailwindcss.com)",
-      "WebFetch(domain:vitest.dev)",
-      "WebFetch(domain:*.vitest.dev)",
-      "WebFetch(domain:jestjs.io)",
-      "WebFetch(domain:*.jestjs.io)",
-      "WebFetch(domain:testing-library.com)",
-      "WebFetch(domain:*.testing-library.com)",
-      "WebFetch(domain:postgresql.org)",
-      "WebFetch(domain:*.postgresql.org)",
-      "WebFetch(domain:docs.npmjs.com)",
-      "WebFetch(domain:*.docs.npmjs.com)",
-      "WebFetch(domain:code.claude.com)",
-      "WebFetch(domain:*.code.claude.com)",
-      "WebFetch(domain:docs.claude.com)",
-      "WebFetch(domain:*.docs.claude.com)",
-      "WebFetch(domain:docs.github.com)",
-      "WebFetch(domain:*.docs.github.com)",
-      "WebFetch(domain:w3.org)",
-      "WebFetch(domain:*.w3.org)"
-    ]
+  "enabledPlugins": {
+    "playwright@anthropic-plugin-directory": true,
+    "javascript-typescript@claude-code-workflows": true
   }
 }
